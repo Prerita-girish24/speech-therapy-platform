@@ -1,0 +1,33 @@
+import json
+from phonemizer.backend import EspeakBackend
+
+# Initialize phonemizer
+backend = EspeakBackend(language='en-us', preserve_punctuation=True)
+
+def extract_phonemes(sentence):
+    phonemes = backend.phonemize([sentence])[0]
+    return phonemes
+
+def main():
+    # Read sentences
+    with open("../sentences/sentences.txt", "r", encoding="utf-8") as f:
+        sentences = f.readlines()
+
+    phoneme_data = {}
+
+    for idx, sentence in enumerate(sentences):
+        sentence = sentence.strip()
+        if sentence:
+            phoneme_data[f"sentence_{idx+1}"] = {
+                "text": sentence,
+                "phonemes": extract_phonemes(sentence)
+            }
+
+    # Save phoneme mapping
+    with open("../phonemes/phoneme_map.json", "w", encoding="utf-8") as f:
+        json.dump(phoneme_data, f, indent=2)
+
+    print("Week 1 Part 2 completed: Phoneme map generated.")
+
+if __name__ == "__main__":
+    main()
