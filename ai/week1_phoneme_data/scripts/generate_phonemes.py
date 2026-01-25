@@ -1,12 +1,13 @@
 import json
-from phonemizer.backend import EspeakBackend
+from g2p_en import G2p
+g2p = G2p()
 
-# Initialize phonemizer
-backend = EspeakBackend(language='en-us', preserve_punctuation=True)
 
 def extract_phonemes(sentence):
-    phonemes = backend.phonemize([sentence])[0]
-    return phonemes
+    phonemes = g2p(sentence)
+    phonemes = [p for p in phonemes if p.isalpha()]
+    return " ".join(phonemes)
+
 
 def main():
     # Read sentences
