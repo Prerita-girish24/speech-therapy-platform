@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard | SpeakRight</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .stat-card {
+      text-align: center;
+      padding: 25px;
+    }
+    .stat-card h3 {
+      margin: 0;
+      font-weight: 700;
+      color: #2ec4b6;
+    }
+    .phoneme-box {
+      background: #f8fafc;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg fixed-top">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="index.html">SpeakRight</a>
+    <a href="assessment.html" class="btn btn-outline-primary ms-auto">
+      Start New Assessment
+    </a>
+  </div>
+</nav>
+
+<section class="section">
+  <div class="container">
+
+    <h2 class="fw-bold mb-4">Your Progress Dashboard</h2>
+
+    <!-- STATS -->
+    <div class="row g-4 mb-5">
+      <div class="col-md-3">
+        <div class="soft-card stat-card">
+          <h3>12</h3>
+          <p class="text-muted mb-0">Total Sessions</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="soft-card stat-card">
+          <h3>76%</h3>
+          <p class="text-muted mb-0">Average Score</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="soft-card stat-card">
+          <h3>4</h3>
+          <p class="text-muted mb-0">This Week</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="soft-card stat-card">
+          <h3>88%</h3>
+          <p class="text-muted mb-0">Best Score</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+
+      <!-- PROGRESS CHART -->
+      <div class="col-md-8">
+        <div class="soft-card">
+          <h5 class="fw-bold mb-3">Pronunciation Progress</h5>
+          <canvas id="progressChart"></canvas>
+        </div>
+      </div>
+
+      <!-- WEAK PHONEMES -->
+      <div class="col-md-4">
+        <div class="soft-card">
+          <h5 class="fw-bold mb-3">Focus Areas</h5>
+
+          <div class="phoneme-box">
+            <span>/r/</span>
+            <span>62%</span>
+          </div>
+          <div class="phoneme-box">
+            <span>/z/</span>
+            <span>68%</span>
+          </div>
+          <div class="phoneme-box">
+            <span>/ɪ/</span>
+            <span>71%</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- HISTORY -->
+    <div class="soft-card mt-5">
+      <h5 class="fw-bold mb-3">Assessment History</h5>
+
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Sentence</th>
+            <th>Score</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>12 Aug 2026</td>
+            <td>The quick brown fox…</td>
+            <td>78%</td>
+            <td><span class="badge bg-warning text-dark">Needs Work</span></td>
+          </tr>
+          <tr>
+            <td>10 Aug 2026</td>
+            <td>She sells seashells…</td>
+            <td>82%</td>
+            <td><span class="badge bg-success">Good</span></td>
+          </tr>
+          <tr>
+            <td>08 Aug 2026</td>
+            <td>I scream, you scream…</td>
+            <td>88%</td>
+            <td><span class="badge bg-success">Good</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</section>
+
+<script>
+  const ctx = document.getElementById('progressChart');
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['Session 1', '2', '3', '4', '5', '6'],
+      datasets: [{
+        label: 'Score %',
+        data: [65, 70, 68, 75, 80, 78],
+        borderColor: '#2ec4b6',
+        backgroundColor: 'rgba(46,196,182,0.15)',
+        tension: 0.4,
+        fill: true
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, max: 100 }
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
