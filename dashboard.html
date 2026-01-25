@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SpeakWise – Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root{
+    --bg:#020617;
+    --card:rgba(255,255,255,.08);
+    --primary:#6366f1;
+    --accent:#22d3ee;
+    --glow:#a855f7;
+    --text:#e5e7eb;
+}
+
+*{box-sizing:border-box;font-family:Inter,Arial}
+
+body{
+    margin:0;
+    background:radial-gradient(circle at top,#020617,#000);
+    color:var(--text);
+}
+
+/* Navbar */
+.navbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 40px;
+    background:rgba(15,23,42,.95);
+    backdrop-filter:blur(15px);
+    box-shadow:0 0 25px rgba(99,102,241,.2);
+}
+
+.logo{
+    font-size:22px;
+    font-weight:800;
+    background:linear-gradient(90deg,#6366f1,#a855f7);
+  background-clip: text;
+-webkit-background-clip: text;
+
+    color:transparent;
+}
+
+.nav-links a{
+    margin-left:25px;
+    text-decoration:none;
+    color:#e5e7eb;
+    font-weight:600;
+    position:relative;
+}
+
+.nav-links a::after{
+    content:'';
+    position:absolute;
+    left:0;
+    bottom:-5px;
+    width:0;
+    height:2px;
+    background:linear-gradient(90deg,#22d3ee,#6366f1);
+    transition:.3s;
+}
+
+.nav-links a:hover::after{
+    width:100%;
+}
+
+.logout{ color:#f87171 }
+
+header{
+    padding:20px;
+    text-align:center;
+    font-size:26px;
+    font-weight:800;
+    background:linear-gradient(90deg,var(--primary),var(--glow));
+}
+
+.container{
+    width:92%;
+    margin:30px auto;
+    display:grid;
+    gap:25px;
+}
+
+/* Stats */
+.stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:15px;
+}
+
+.stat{
+    background:var(--card);
+    backdrop-filter:blur(15px);
+    padding:20px;
+    border-radius:16px;
+    text-align:center;
+    box-shadow:0 0 25px rgba(99,102,241,.15);
+}
+
+.stat h2{margin:0}
+
+/* Charts */
+.grid{
+    display:grid;
+    grid-template-columns:2fr 1fr;
+    gap:20px;
+}
+
+.card{
+    background:var(--card);
+    backdrop-filter:blur(15px);
+    padding:20px;
+    border-radius:16px;
+    box-shadow:0 0 25px rgba(34,211,238,.1);
+}
+
+/* Gamification */
+.gamify{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+}
+
+.badges span{
+    display:inline-block;
+    margin:6px;
+    padding:8px 14px;
+    border-radius:12px;
+    background:linear-gradient(90deg,var(--primary),var(--accent));
+    font-weight:600;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <div class="logo">SpeakWise</div>
+    <div class="nav-links">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="practice.html">Practice</a>
+        <a href="results.html">Results</a>
+        <a href="progress.html">Progress</a>
+        <a href="index.html" class="logout">Logout</a>
+    </div>
+</nav>
+
+<header>🚀 SpeakWise – AI Learning Dashboard</header>
+
+<div class="container">
+
+<!-- Top Stats -->
+<div class="stats">
+    <div class="stat"><h2>82%</h2>Overall Score</div>
+    <div class="stat"><h2>🔥 7</h2>Day Streak</div>
+    <div class="stat"><h2>⭐ 3</h2>Level</div>
+    <div class="stat"><h2>1450</h2>XP Points</div>
+</div>
+
+<!-- Charts -->
+<div class="grid">
+
+<div class="card">
+    <h3>Weekly Improvement</h3>
+    <canvas id="line"></canvas>
+</div>
+
+<div class="card">
+    <h3>Skill Radar</h3>
+    <canvas id="radar"></canvas>
+</div>
+
+</div>
+
+<!-- Bar Chart -->
+<div class="card">
+    <h3>Speaking Time (Minutes)</h3>
+    <canvas id="bar"></canvas>
+</div>
+
+<!-- Gamification -->
+<div class="card gamify">
+
+    <div>
+        <h3>🎯 Achievements</h3>
+        <div class="badges">
+            <span>🏆 7 Day Streak</span>
+            <span>🎤 50 Sessions</span>
+            <span>⭐ Level 3</span>
+            <span>🗣 Fluent Speaker</span>
+        </div>
+    </div>
+
+    <div>
+        <h3>📊 Goals</h3>
+        <p>✔ Practice 15 mins daily</p>
+        <p>✔ Improve pronunciation to 80%</p>
+        <p>✔ Maintain 10-day streak</p>
+    </div>
+
+    <div>
+        <h3>🔥 Next Level</h3>
+        <p>XP: 1450 / 2000</p>
+        <progress value="1450" max="2000" style="width:100%"></progress>
+    </div>
+
+</div>
+
+</div>
+
+<script>
+new Chart(line,{
+    type:'line',
+    data:{
+        labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+        datasets:[{data:[62,66,70,73,78,80,82],tension:.4}]
+    }
+});
+
+new Chart(bar,{
+    type:'bar',
+    data:{
+        labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+        datasets:[{data:[12,15,18,20,25,30,28]}]
+    }
+});
+
+new Chart(radar,{
+    type:'radar',
+    data:{
+        labels:['Fluency','Pronunciation','Grammar','Confidence'],
+        datasets:[{data:[82,74,88,79],fill:true}]
+    }
+});
+</script>
+
+</body>
+</html>
