@@ -4,6 +4,8 @@ from datetime import datetime
 from app.services.ai_service import run_ai_pipeline
 import os
 import uuid
+from bson import ObjectId
+
 
 router = APIRouter(prefix="/assessment", tags=["Assessment"])
 
@@ -76,4 +78,18 @@ async def upload_audio(
         "assessment_id": str(result.inserted_id),
         "scores": assessment_doc["scores"],
         "recommendations": assessment_doc["recommendations"]
+    }
+
+@router.get("/{assessment_id}")
+async def get_assessment(assessment_id: str):
+    doc = await db.assessments.find_one({"_id": ObjectId(assessment_id)})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Assessment not found")
+
+    return {
+        "assessment_id": str(doc["_id"]),
+        "sentence": doc["sentence"],
+        "scores": doc["scores"],
+        "recommendations": doc.get("recommendations", {}),
+        "created_at": doc["created_at"]
     }

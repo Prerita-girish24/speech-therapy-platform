@@ -8,11 +8,25 @@ router = APIRouter(prefix="/auth", tags=["Auth"])
 
 @router.post("/register")
 async def register(user: UserRegister):
+
+    # 1️⃣ Password match check
+    if user.password != user.confirm_password:
+        raise HTTPException(
+            status_code=400,
+            detail="Passwords do not match"
+        )
+
+    # 2️⃣ Check existing user
     existing = await db.users.find_one({"email": user.email})
     if existing:
-        raise HTTPException(status_code=400, detail="User already exists")
+        raise HTTPException(
+            status_code=400,
+            detail="User already exists"
+        )
 
+    # 3️⃣ Create user
     new_user = {
+        "full_name": user.full_name,
         "email": user.email,
         "password": hash_password(user.password),
         "created_at": datetime.utcnow()
@@ -22,9 +36,10 @@ async def register(user: UserRegister):
 
     return {
         "message": "User registered successfully",
-        "user_id": str(result.inserted_id)
+        "user_id": str(result.inserted_id),
+        "email": user.email,
+        "full_name": user.full_name
     }
-
 
 @router.post("/login")
 async def login(user: UserLogin):

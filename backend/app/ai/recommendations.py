@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 from app.ai.recommendation_engine import generate_recommendations_llm
+from app.ai.utils import normalize_recommendations
 
 router = APIRouter()
 
@@ -10,9 +11,10 @@ async def generate_recommendations(payload: dict):
     overall_score = payload.get("overall_score", 0)
 
     try:
-        data = generate_recommendations_llm(
+        raw_data = generate_recommendations_llm(
             weak_phonemes, word_scores, overall_score
         )
+        data = normalize_recommendations(raw_data)
     except Exception as e:
         return {
             "error": "LLM response parsing failed",
