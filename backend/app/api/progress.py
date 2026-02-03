@@ -71,3 +71,33 @@ async def assessment_history(user_id: str, limit: int = 10):
         "count": len(history),
         "history": history
     }
+    
+from datetime import datetime, timedelta
+
+
+@router.get("/streak/{user_id}")
+async def daily_streak(user_id: str):
+    cursor = (
+        db.assessments
+        .find({"user_id": user_id.strip()})
+        .sort("created_at", -1)
+    )
+
+    dates = set()
+    async for doc in cursor:
+        dates.add(doc["created_at"].date())
+
+    if not dates:
+        return {"streak": 0}
+
+    streak = 0
+    today = datetime.utcnow().date()
+
+    while today in dates:
+        streak += 1
+        today -= timedelta(days=1)
+
+    return {
+        "streak": streak
+    }
+

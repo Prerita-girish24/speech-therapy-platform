@@ -2,10 +2,10 @@ from fastapi import APIRouter, UploadFile, File, Form, HTTPException
 from app.core.database import db
 from datetime import datetime
 from app.services.ai_service import run_ai_pipeline
+from app.ai.audio_preprocessing import clean_audio
+from bson import ObjectId
 import os
 import uuid
-from bson import ObjectId
-
 
 router = APIRouter(prefix="/assessment", tags=["Assessment"])
 
@@ -25,35 +25,55 @@ async def upload_audio(
     if not user_id:
         raise HTTPException(status_code=400, detail="Invalid user_id")
 
-    # 2️⃣ Validate audio file
+    # 2️⃣ Validate audio
     if not audio.filename or not audio.filename.lower().endswith(".wav"):
         raise HTTPException(status_code=400, detail="Only WAV files allowed")
 
     os.makedirs(UPLOAD_DIR, exist_ok=True)
 
-    filename = f"{uuid.uuid4()}.wav"
-    file_path = os.path.join(UPLOAD_DIR, filename)
+    raw_filename = f"{uuid.uuid4()}.wav"
+    raw_path = os.path.join(UPLOAD_DIR, raw_filename)
 
     try:
-        with open(file_path, "wb") as f:
+        with open(raw_path, "wb") as f:
             f.write(await audio.read())
     except Exception:
-        raise HTTPException(status_code=500, detail="Failed to save audio file")
+        raise HTTPException(status_code=500, detail="Failed to save audio")
 
-    # 3️⃣ Run AI pipeline
+    # 3️⃣ Clean audio
     try:
-        ai_result = run_ai_pipeline(file_path, sentence)
+        cleaned_audio_path, duration = clean_audio(raw_path)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Invalid audio: {str(e)}")
+
+    # 🚫 Prevent fake / useless attempts
+    if duration < 1.0:
+        raise HTTPException(
+            status_code=400,
+            detail="Audio too short to be considered a valid attempt"
+        )
+
+    # 4️⃣ Run AI pipeline (IMPORTANT: use CLEANED audio)
+    try:
+        ai_result = run_ai_pipeline(cleaned_audio_path, sentence)
     except Exception as e:
         raise HTTPException(
             status_code=500,
             detail=f"AI processing failed: {str(e)}"
         )
 
-    # 4️⃣ Prepare DB document
+    if ai_result.get("overall_score", 0) == 0:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid pronunciation attempt"
+        )
+
+    # 5️⃣ Store in MongoDB
     assessment_doc = {
         "user_id": user_id,
         "sentence": sentence,
-        "audio_path": file_path,
+        "audio_path": cleaned_audio_path,
+        "duration": duration,
 
         "scores": {
             "phoneme_scores": ai_result.get("phoneme_scores", {}),
@@ -64,21 +84,19 @@ async def upload_audio(
         },
 
         "recommendations": ai_result.get("recommendations", {}),
-
         "status": "completed",
         "created_at": datetime.utcnow()
     }
 
-    # 5️⃣ Store in MongoDB
     result = await db.assessments.insert_one(assessment_doc)
 
-    # 6️⃣ Return response
     return {
         "message": "Assessment completed successfully",
         "assessment_id": str(result.inserted_id),
         "scores": assessment_doc["scores"],
         "recommendations": assessment_doc["recommendations"]
     }
+
 
 @router.get("/{assessment_id}")
 async def get_assessment(assessment_id: str):
