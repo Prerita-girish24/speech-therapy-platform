@@ -1,116 +1,240 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>SpeakRight | Intelligent Speech Therapy Platform</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8" />
+  <title>VoxFlow — AI Speech Therapy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <!-- Bootstrap -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-
-  <!-- AOS -->
-  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-
-  <!-- Custom CSS -->
   <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
 
-<!-- NAVBAR -->
-<nav class="navbar navbar-expand-lg fixed-top">
-  <div class="container">
-    <a class="navbar-brand fw-bold" href="#">SpeakRight</a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-
-    <div class="collapse navbar-collapse" id="nav">
-      <ul class="navbar-nav ms-auto">
-        <li class="nav-item"><a class="nav-link active" href="#">Home</a></li>
-        <li class="nav-item"><a class="nav-link" href="assessment.html">Assessment</a></li>
-        <li class="nav-item"><a class="nav-link" href="practice.html">Practice</a></li>
-        <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
-        <li class="nav-item">
-          <a class="btn btn-outline-primary ms-3" href="login.html">Login</a>
-        </li>
-      </ul>
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="logo">
+      <div class="logo-mark">
+        <span class="v-letter">V</span>
+        <span class="wave"></span>
+      </div>
+      <span class="logo-text">
+        <strong>Vox</strong>Flow
+      </span>
     </div>
-  </div>
-</nav>
 
-<!-- HERO -->
-<section class="hero-section">
-  <div class="container text-center">
-    <h1 data-aos="fade-up">
-      Intelligent Speech Therapy Platform<br>
-      with Adaptive Exercises and Progress Tracking
-    </h1>
-    <p class="lead mt-3" data-aos="fade-up" data-aos-delay="150">
-      Assess. Practice. Improve.
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="assessment.html">Assessment</a>
+      <a href="#">Practice</a>
+      <a href="#">Dashboard</a>
+    </div>
+
+    <a class="btn-dark" href="register.html">Sign up ↗</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="badge">AI-Powered Speech Therapy Platform</div>
+
+      <h1>Transform Your Speech<br>With Confidence</h1>
+
+      <p class="hero-sub">
+        Intelligent speech therapy platform with adaptive exercises,
+        real-time feedback, and personalized progress tracking.
+      </p>
+
+      <div class="cta">
+        <button class="btn-cta" onclick="goToLogin()">
+          Get started
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD PREVIEW SECTION -->
+  <section class="dashboard-section">
+    <div class="dashboard-row">
+
+      <!-- LEFT: DASHBOARD CARD -->
+      <div class="dashboard-card large">
+        <div class="dash-header">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+        </div>
+
+        <h4>Speech Dashboard</h4>
+
+        <div class="dash-metrics">
+          <div class="metric blue">
+            <p>Accuracy</p>
+            <h3>92%</h3>
+          </div>
+          <div class="metric purple">
+            <p>Fluency</p>
+            <h3>88%</h3>
+          </div>
+          <div class="metric">
+            <p>Sessions</p>
+            <h3>18</h3>
+          </div>
+        </div>
+
+        <div class="mini-graph">
+          <span style="height:55%"></span>
+          <span style="height:70%"></span>
+          <span style="height:65%"></span>
+          <span style="height:82%"></span>
+          <span style="height:75%"></span>
+        </div>
+
+        <div class="progress-ring">
+          <span>41%</span>
+          <p>Overall Progress</p>
+        </div>
+      </div>
+
+      <!-- RIGHT: ANALYTICS -->
+      <div class="insights-card large">
+        <h3>Live Progress Analytics</h3>
+        <p class="insight-sub">
+          AI-evaluated improvement based on recent speech sessions
+        </p>
+
+        <div class="graph big">
+          <span style="height:45%"></span>
+          <span style="height:62%"></span>
+          <span style="height:58%"></span>
+          <span style="height:78%"></span>
+          <span style="height:70%"></span>
+          <span style="height:88%"></span>
+          <span style="height:80%"></span>
+        </div>
+
+        <ul class="insights">
+          <li>✔ Pronunciation accuracy improving</li>
+          <li>✔ Session consistency maintained</li>
+          <li>✔ Reduced hesitation patterns</li>
+          <li>✔ Clear upward fluency trend</li>
+          <li>✔ Ready for AI feedback integration</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-it-works">
+    <h2>How It Works</h2>
+    <p class="section-sub">
+      Improve your speech confidently in four simple steps
     </p>
 
-    <div class="mt-4" data-aos="fade-up" data-aos-delay="300">
-      <a href="assessment.html" class="btn btn-primary btn-lg me-2">Get Started</a>
-      <a href="login.html" class="btn btn-outline-primary btn-lg">Login</a>
-    </div>
-  </div>
-</section>
+    <div class="steps-grid">
+      <div class="step-card">
+        <span class="step-num">01</span>
+        <h4>Record Your Speech</h4>
+        <p>Users record guided sentences directly on the platform.</p>
+      </div>
 
-<!-- HOW IT WORKS -->
-<section class="section">
-  <div class="container">
-    <h2 class="section-title" data-aos="fade-up">How It Works</h2>
-    <div class="row text-center">
-      <div class="col-md-3" data-aos="fade-up">
-        <div class="soft-card">Read the given sentence aloud</div>
+      <div class="step-card">
+        <span class="step-num">02</span>
+        <h4>AI Analysis</h4>
+        <p>AI evaluates pronunciation, clarity, and speech patterns.</p>
       </div>
-      <div class="col-md-3" data-aos="fade-up" data-aos-delay="100">
-        <div class="soft-card">Record your speech</div>
-      </div>
-      <div class="col-md-3" data-aos="fade-up" data-aos-delay="200">
-        <div class="soft-card">AI analyzes pronunciation</div>
-      </div>
-      <div class="col-md-3" data-aos="fade-up" data-aos-delay="300">
-        <div class="soft-card">Practice & improve</div>
-      </div>
-    </div>
-  </div>
-</section>
 
-<!-- FEATURES -->
-<section class="section bg-soft">
-  <div class="container">
-    <h2 class="section-title" data-aos="fade-up">Platform Features</h2>
-    <div class="row">
-      <div class="col-md-4" data-aos="fade-up">
-        <div class="soft-card h-100">
-          Pronunciation assessment at word & phoneme level
-        </div>
+      <div class="step-card">
+        <span class="step-num">03</span>
+        <h4>Get Feedback</h4>
+        <p>Instant feedback highlights strengths and improvement areas.</p>
       </div>
-      <div class="col-md-4" data-aos="fade-up" data-aos-delay="150">
-        <div class="soft-card h-100">
-          Adaptive practice based on individual weaknesses
-        </div>
-      </div>
-      <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
-        <div class="soft-card h-100">
-          Visual progress tracking and performance insights
-        </div>
+
+      <div class="step-card">
+        <span class="step-num">04</span>
+        <h4>Practice & Improve</h4>
+        <p>Users practice targeted exercises and track progress visually.</p>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- FOOTER -->
-<footer class="footer text-center">
-  <p>© 2026 SpeakRight — Intelligent Speech Therapy Platform</p>
-</footer>
+  <!-- FEATURES -->
+  <section class="features-section">
+    <h2>Powerful Features</h2>
+    <p class="section-sub">
+      Designed to support speech improvement with clarity and confidence
+    </p>
 
-<!-- Scripts -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-<script>
-  AOS.init({ duration: 900, once: true });
-</script>
+    <div class="features-grid">
+
+      <div class="feature-card">
+        <div class="feature-icon">🎙️</div>
+        <h4>Smart Speech Recording</h4>
+        <p>Capture high-quality speech input optimized for accurate analysis.</p>
+      </div>
+
+      <div class="feature-card glow">
+        <div class="feature-icon">🧠</div>
+        <h4>Real-Time AI Feedback</h4>
+        <p>Get instant insights on pronunciation, clarity, and fluency.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h4>Progress Tracking Dashboard</h4>
+        <p>Visual dashboards show session-wise and overall improvement.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">🎯</div>
+        <h4>Personalized Practice</h4>
+        <p>Exercises adapt based on user performance and progress history.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-container">
+
+      <div class="footer-col brand">
+        <h3>VoxFlow</h3>
+        <p>
+          VoxFlow is an AI-powered speech therapy platform designed to improve
+          pronunciation, fluency, and overall speech clarity through adaptive
+          exercises and progress tracking.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul>
+          <li>Dashboard</li>
+          <li>Assessment</li>
+          <li>Practice</li>
+          <li>Progress</li>
+          <li>Recommendations</li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Platform</h4>
+        <ul>
+          <li>How It Works</li>
+          <li>Features</li>
+          <li>AI Speech Analysis</li>
+          <li>Progress Tracking</li>
+        </ul>
+      </div>
+    </div>
+
+  <!-- SCRIPT -->
+  <script>
+    function goToLogin() {
+      window.location.href = "login.html";
+    }
+  </script>
+
 </body>
 </html>

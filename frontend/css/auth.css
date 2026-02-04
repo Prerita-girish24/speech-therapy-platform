@@ -1,0 +1,141 @@
+/* AUTH LAYOUT */
+.auth-body {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #e0ecff, #f5f9ff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Segoe UI", sans-serif;
+}
+
+.auth-wrapper {
+  width: 100%;
+  max-width: 1100px;
+  background: white;
+  border-radius: 32px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  box-shadow: 0 60px 120px rgba(0,0,0,0.15);
+  animation: fadeUp 0.8s ease;
+}
+
+/* LEFT BRAND */
+.auth-brand {
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  color: white;
+  padding: 80px 60px;
+  position: relative;
+}
+
+.auth-brand h1 {
+  font-size: 46px;
+  margin-bottom: 20px;
+}
+
+.auth-brand p {
+  max-width: 360px;
+  opacity: 0.9;
+  line-height: 1.6;
+}
+
+/* Glow */
+.brand-glow {
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  background: radial-gradient(circle, rgba(255,255,255,0.35), transparent 70%);
+  top: 60px;
+  right: -80px;
+  animation: float 6s ease-in-out infinite;
+}
+
+/* RIGHT FORM */
+.auth-form {
+  padding: 70px 60px;
+}
+
+.auth-form h2 {
+  color: #0f172a;
+  font-size: 30px;
+}
+
+.sub {
+  margin: 8px 0 30px;
+  opacity: 0.7;
+}
+
+.auth-form input {
+  width: 100%;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  border-radius: 14px;
+  border: 1px solid #e5e7eb;
+  outline: none;
+}
+
+.auth-form input:focus {
+  border-color: #2563eb;
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 14px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  color: white;
+  font-size: 17px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.divider {
+  text-align: center;
+  margin: 24px 0;
+  opacity: 0.5;
+}
+
+.btn-google {
+  width: 100%;
+  padding: 14px;
+  border-radius: 999px;
+  border: 1px solid #e5e7eb;
+  background: white;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.footer-text {
+  margin-top: 26px;
+  font-size: 13px;
+}
+
+.footer-text a {
+  color: #2563eb;
+  text-decoration: none;
+}
+
+/* ANIMATIONS */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(20px); }
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .auth-wrapper {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-brand {
+    padding: 50px;
+    text-align: center;
+  }
+}
+
