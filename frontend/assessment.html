@@ -6,6 +6,75 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="css/style.css">
 </head>
+<script>
+/* ---------- SENTENCES ---------- */
+const sentences = [
+  "The quick brown fox jumps over the lazy dog.",
+  "She sells seashells by the seashore.",
+  "Practice makes perfect in every skill.",
+  "Clear speech builds confidence.",
+  "Consistency leads to improvement."
+];
+
+let currentIndex = 0;
+
+function updateSentence() {
+  document.getElementById("sentenceText").innerText = sentences[currentIndex];
+  document.getElementById("sentenceCount").innerText =
+    `Sentence ${currentIndex + 1} of ${sentences.length}`;
+}
+
+function nextSentence() {
+  if (currentIndex < sentences.length - 1) {
+    currentIndex++;
+    updateSentence();
+  }
+}
+
+function prevSentence() {
+  if (currentIndex > 0) {
+    currentIndex--;
+    updateSentence();
+  }
+}
+
+/* ---------- RECORDING ---------- */
+let mediaRecorder;
+let audioChunks = [];
+
+function startRecording() {
+  navigator.mediaDevices.getUserMedia({ audio: true })
+    .then(stream => {
+      mediaRecorder = new MediaRecorder(stream);
+      audioChunks = [];
+
+      mediaRecorder.start();
+      document.getElementById("recordStatus").innerText =
+        "Recording status: Recording...";
+
+      mediaRecorder.ondataavailable = e => {
+        audioChunks.push(e.data);
+      };
+    })
+    .catch(() => {
+      alert("Microphone access denied.");
+    });
+}
+
+function stopRecording() {
+  if (mediaRecorder) {
+    mediaRecorder.stop();
+    document.getElementById("recordStatus").innerText =
+      "Recording status: Recorded ✔";
+  }
+}
+
+function retryRecording() {
+  audioChunks = [];
+  document.getElementById("recordStatus").innerText =
+    "Recording status: Ready to record again";
+}
+</script>
 
 <body>
 
@@ -43,25 +112,34 @@
   </div>
 
   <!-- SENTENCE BOX -->
-  <div class="assessment-card sentence-box">
-    <p class="sentence-count">Sentence 1 of 5</p>
-    <h3>
-      “The quick brown fox jumps over the lazy dog.”
-    </h3>
+<div class="assessment-card sentence-box">
+  <p class="sentence-count" id="sentenceCount">Sentence 1 of 5</p>
 
-    <div class="sentence-nav">
-      <span>←</span>
-      <span>→</span>
-    </div>
-  </div>
+  <h3 id="sentenceText">
+    The quick brown fox jumps over the lazy dog.
+  </h3>
+
+  <div class="sentence-nav">
+  <span class="nav-arrow" onclick="prevSentence()">←</span>
+  <span class="nav-arrow" onclick="nextSentence()">→</span>
+</div>
+
 
   <!-- RECORDING CONTROLS -->
-  <div class="assessment-card record-box">
-    <button class="record-btn start">🎙 Start Recording</button>
-    <button class="record-btn stop">⏹ Stop Recording</button>
+<div class="assessment-card record-box">
 
-    <p class="record-status">Recording status: Not started</p>
+  <div class="record-actions">
+    <button class="record-btn start" onclick="startRecording()">🎙 Start</button>
+    <button class="record-btn stop" onclick="stopRecording()">⏹ Stop</button>
+    <button class="record-btn retry" onclick="retryRecording()">🔁 Retry</button>
   </div>
+
+  <p class="record-status" id="recordStatus">
+    Recording status: Not started
+  </p>
+
+</div>
+
 
   <!-- TIPS -->
   <div class="assessment-card tips">
