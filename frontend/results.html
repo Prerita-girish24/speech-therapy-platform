@@ -9,7 +9,6 @@
 
 <body>
 
-<!-- NAVBAR -->
 <nav class="navbar">
   <div class="logo">
     <div class="logo-mark">
@@ -18,115 +17,89 @@
     </div>
     <span class="logo-text"><strong>Vox</strong>Flow</span>
   </div>
-
   <a class="btn-dark" href="dashboard.html">Dashboard</a>
 </nav>
 
-<!-- RESULTS HERO -->
 <section class="results-hero">
   <div class="results-hero-content">
-
     <h1>Speech Analysis Results</h1>
-    <p class="results-sub">
-      Your overall speech performance score
-    </p>
-
+    <p class="results-sub">Your overall speech performance score</p>
     <div class="score-ring large">
-      <span>78%</span>
+      <span id="overallScore">0%</span>
     </div>
-
-    <p class="score-note">
-      A strong performance with scope for improvement
-    </p>
-
+    <p class="score-note">Good effort — keep practicing</p>
   </div>
 </section>
 
-<!-- BREAKDOWN -->
 <section class="results-section">
 
   <div class="metrics-grid">
     <div class="metric-card">
       <h4>Pronunciation</h4>
-      <div class="mini-ring" style="--val:80">80%</div>
-      <p>Good articulation</p>
+      <div class="mini-ring">0%</div>
+      <p>Based on word accuracy</p>
     </div>
 
     <div class="metric-card">
       <h4>Fluency</h4>
-      <div class="mini-ring" style="--val:72">72%</div>
-      <p>Minor hesitation detected</p>
+      <div class="mini-ring" id="fluencyScore">0%</div>
+      <p>Speech flow consistency</p>
     </div>
 
     <div class="metric-card">
       <h4>Clarity</h4>
-      <div class="mini-ring" style="--val:82">82%</div>
-      <p>Clear speech delivery</p>
+      <div class="mini-ring">0%</div>
+      <p>Phoneme precision</p>
     </div>
   </div>
 
-  <!-- AUDIO COMPARISON -->
-  <div class="results-card">
-    <h3>Your Voice vs Reference</h3>
-
-    <div class="audio-compare">
-      <div class="audio-box">
-        <p>Your Recording</p>
-        <audio controls></audio>
-      </div>
-
-      <div class="audio-box">
-        <p>Reference Pronunciation</p>
-        <audio controls></audio>
-      </div>
-    </div>
-  </div>
-
-  <!-- SENTENCE FEEDBACK -->
   <div class="results-card">
     <h3>Word-Level Feedback</h3>
-
-    <div class="speech-bubble">
-      <span class="ok">The</span>
-      <span class="ok">quick</span>
-      <span class="warn">brown</span>
-      <span class="ok">fox</span>
-      <span class="warn">jumps</span>
-      <span class="ok">over</span>
-      <span class="ok">the</span>
-      <span class="warn">lazy</span>
-      <span class="ok">dog</span>
-    </div>
+    <div class="speech-bubble" id="wordFeedback"></div>
   </div>
 
-  <!-- AI INSIGHTS -->
   <div class="results-card">
     <h3>What the system noticed</h3>
-    <ul class="ai-insights">
-      <li>Speech clarity remained consistent</li>
-      <li>Slight pacing variations affected fluency</li>
-      <li>Stress mismatch on selected syllables</li>
-    </ul>
+    <ul class="ai-insights" id="insights"></ul>
   </div>
 
-  <!-- RECOMMENDATIONS -->
-  <div class="recommendations">
-    <h3>Recommended Next Steps</h3>
-
-    <div class="recommend-grid">
-      <div class="recommend-card">Practice vowel pronunciation</div>
-      <div class="recommend-card">Slow down speech pace slightly</div>
-      <div class="recommend-card">Repeat phoneme-based exercises</div>
-    </div>
-  </div>
-
-  <!-- ACTIONS -->
   <div class="results-actions">
     <a href="assessment.html" class="btn-cta">Try Another Sentence</a>
-    <a href="practice.html" class="btn-outline">Start Recommended Practice</a>
+    <a href="practice.html" class="btn-outline">Start Practice</a>
   </div>
 
 </section>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const id = localStorage.getItem("assessment_id");
+  if (!id) return;
+
+  const res = await fetch(`http://127.0.0.1:8000/assessment/${id}`);
+  const data = await res.json();
+
+  document.getElementById("overallScore").innerText =
+    data.scores.overall_score + "%";
+
+  document.getElementById("fluencyScore").innerText =
+    data.scores.fluency + "%";
+
+  const bubble = document.getElementById("wordFeedback");
+  Object.keys(data.scores.word_scores).forEach(word => {
+    const span = document.createElement("span");
+    span.className = data.scores.word_scores[word] < 0.7 ? "warn" : "ok";
+    span.innerText = word;
+    bubble.appendChild(span);
+  });
+
+  const insights = document.getElementById("insights");
+  data.recommendations.tips.forEach(tip => {
+    const li = document.createElement("li");
+    li.innerText = tip;
+    insights.appendChild(li);
+  });
+});
+</script>
 
 </body>
 </html>

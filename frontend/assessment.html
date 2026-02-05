@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="css/style.css">
 </head>
+
 <script>
 /* ---------- SENTENCES ---------- */
 const sentences = [
@@ -17,6 +18,8 @@ const sentences = [
 ];
 
 let currentIndex = 0;
+let mediaRecorder;
+let audioChunks = [];
 
 function updateSentence() {
   document.getElementById("sentenceText").innerText = sentences[currentIndex];
@@ -39,9 +42,6 @@ function prevSentence() {
 }
 
 /* ---------- RECORDING ---------- */
-let mediaRecorder;
-let audioChunks = [];
-
 function startRecording() {
   navigator.mediaDevices.getUserMedia({ audio: true })
     .then(stream => {
@@ -56,16 +56,14 @@ function startRecording() {
         audioChunks.push(e.data);
       };
     })
-    .catch(() => {
-      alert("Microphone access denied.");
-    });
+    .catch(() => alert("Microphone access denied."));
 }
 
 function stopRecording() {
   if (mediaRecorder) {
     mediaRecorder.stop();
     document.getElementById("recordStatus").innerText =
-      "Recording status: Recorded ✔";
+      "Recording status: Ready to submit ✓";
   }
 }
 
@@ -74,11 +72,46 @@ function retryRecording() {
   document.getElementById("recordStatus").innerText =
     "Recording status: Ready to record again";
 }
+
+/* ---------- SUBMIT ---------- */
+async function submitAssessment() {
+  if (audioChunks.length === 0) {
+    alert("Please record audio first.");
+    return;
+  }
+
+  const blob = new Blob(audioChunks, { type: "audio/webm" });
+  const formData = new FormData();
+
+  formData.append("user_id", "demo_user");
+  formData.append("sentence", document.getElementById("sentenceText").innerText);
+  formData.append("audio", blob, "recording.webm");
+
+  try {
+    const res = await fetch("http://127.0.0.1:8000/assessment/upload", {
+      method: "POST",
+      body: formData
+    });
+
+    if (!res.ok) {
+      alert("Assessment failed.");
+      return;
+    }
+
+    const data = await res.json();
+    localStorage.setItem("assessment_id", data.assessment_id);
+    window.location.href = "results.html";
+
+  } catch (e) {
+    alert("Backend not reachable.");
+  }
+}
+
+window.onload = updateSentence;
 </script>
 
 <body>
 
-<!-- NAVBAR (reuse style) -->
 <nav class="navbar">
   <div class="logo">
     <div class="logo-mark">
@@ -87,11 +120,9 @@ function retryRecording() {
     </div>
     <span class="logo-text"><strong>Vox</strong>Flow</span>
   </div>
-
   <a class="btn-dark" href="dashboard.html">Dashboard</a>
 </nav>
 
-<!-- ASSESSMENT SECTION -->
 <section class="assessment-page">
 
   <div class="assessment-header">
@@ -101,7 +132,6 @@ function retryRecording() {
     </p>
   </div>
 
-  <!-- INSTRUCTIONS -->
   <div class="assessment-card instructions">
     <h4>How it works</h4>
     <ul>
@@ -111,37 +141,25 @@ function retryRecording() {
     </ul>
   </div>
 
-  <!-- SENTENCE BOX -->
-<div class="assessment-card sentence-box">
-  <p class="sentence-count" id="sentenceCount">Sentence 1 of 5</p>
+  <div class="assessment-card sentence-box">
+    <p class="sentence-count" id="sentenceCount"></p>
+    <h3 id="sentenceText"></h3>
 
-  <h3 id="sentenceText">
-    The quick brown fox jumps over the lazy dog.
-  </h3>
-
-  <div class="sentence-nav">
-  <span class="nav-arrow" onclick="prevSentence()">←</span>
-  <span class="nav-arrow" onclick="nextSentence()">→</span>
-</div>
-
-
-  <!-- RECORDING CONTROLS -->
-<div class="assessment-card record-box">
-
-  <div class="record-actions">
-    <button class="record-btn start" onclick="startRecording()">🎙 Start</button>
-    <button class="record-btn stop" onclick="stopRecording()">⏹ Stop</button>
-    <button class="record-btn retry" onclick="retryRecording()">🔁 Retry</button>
+    <div class="sentence-nav">
+      <span class="nav-arrow" onclick="prevSentence()">←</span>
+      <span class="nav-arrow" onclick="nextSentence()">→</span>
+    </div>
   </div>
 
-  <p class="record-status" id="recordStatus">
-    Recording status: Not started
-  </p>
+  <div class="assessment-card record-box">
+    <div class="record-actions">
+      <button class="record-btn start" onclick="startRecording()">🎙 Start</button>
+      <button class="record-btn stop" onclick="stopRecording()">⏹ Stop</button>
+      <button class="record-btn retry" onclick="retryRecording()">🔁 Retry</button>
+    </div>
+    <p class="record-status" id="recordStatus">Recording status: Not started</p>
+  </div>
 
-</div>
-
-
-  <!-- TIPS -->
   <div class="assessment-card tips">
     <h4>Recording Tips</h4>
     <ul>
@@ -151,11 +169,10 @@ function retryRecording() {
     </ul>
   </div>
 
-  <!-- SUBMIT -->
   <div class="submit-box">
-    <a href="results.html" class="btn-cta">
+    <button class="btn-cta" onclick="submitAssessment()">
       Submit for Analysis
-    </a>
+    </button>
   </div>
 
 </section>
