@@ -17,8 +17,7 @@ app.include_router(
 
 @app.get("/")
 async def root():
-    collections = await db.list_collection_names()
     return {
-        "status": "Backend running 🚀",
-        "collections": collections
+        "status": "Backend running 🚀"
     }
+
