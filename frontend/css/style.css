@@ -817,20 +817,6 @@ p {
   color: white;
 }
 
-/* RESPONSIVE */
-@media (max-width: 900px) {
-  .results-hero {
-    padding: 150px 30px 100px;
-  }
-
-  .results-section {
-    padding: 100px 30px;
-  }
-
-  .audio-compare {
-    grid-template-columns: 1fr;
-  }
-}
 .dashboard-container {
   padding: 140px 80px;
   max-width: 1200px;
@@ -848,7 +834,7 @@ p {
   padding: 30px;
   border-radius: 24px;
   text-align: center;
-  box-shadow: 0 30px 60px rgba(0,0,0,.12);
+  box-shadow: 0 30px 60px rgba(0,0,0,0.12);
 }
 
 .score-circle {
@@ -865,7 +851,7 @@ p {
 }
 
 .streak, .count {
-  font-size: 34px;
+  font-size: 32px;
   margin: 20px 0;
 }
 
@@ -880,7 +866,7 @@ p {
   background: white;
   padding: 26px;
   border-radius: 20px;
-  box-shadow: 0 20px 40px rgba(0,0,0,.1);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.1);
 }
 
 .bar {
@@ -905,25 +891,7 @@ p {
   background: white;
   padding: 40px;
   border-radius: 26px;
-  box-shadow: 0 30px 70px rgba(0,0,0,.12);
-}
-
-.graph-bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 14px;
-  height: 180px;
-  margin-top: 30px;
-}
-
-.graph-bars span {
-  flex: 1;
-  background: linear-gradient(180deg,#2563eb,#60a5fa);
-  border-radius: 8px;
-}
-
-.history-table {
-  margin-top: 30px;
+  box-shadow: 0 30px 70px rgba(0,0,0,0.12);
 }
 
 .history-row {
@@ -946,7 +914,6 @@ p {
   padding: 6px 14px;
   border-radius: 999px;
   font-size: 13px;
-  width: fit-content;
 }
 
 .status.good {
@@ -965,15 +932,7 @@ p {
   border: none;
   padding: 8px 16px;
   border-radius: 999px;
-}
-
-.activity-list {
-  list-style: none;
-  margin-top: 20px;
-}
-
-.activity-list li {
-  margin-bottom: 12px;
+  cursor: pointer;
 }
 
 @media(max-width:900px){
@@ -982,4 +941,3 @@ p {
     grid-template-columns: 1fr;
   }
 }
-

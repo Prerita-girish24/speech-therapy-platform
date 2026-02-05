@@ -5,6 +5,9 @@
   <title>VoxFlow | Dashboard</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="css/style.css">
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body>
@@ -24,19 +27,19 @@
   <!-- TOP SUMMARY -->
   <div class="dashboard-top">
 
-    <div class="summary-card score">
+    <div class="summary-card">
       <h4>Overall Score</h4>
       <div class="score-circle">78%</div>
       <p>Good performance — improvement recommended</p>
     </div>
 
-    <div class="summary-card streak">
+    <div class="summary-card">
       <h4>Practice Streak</h4>
       <div class="streak">🔥 6 Days</div>
-      <p>Consistency maintained</p>
+      <p>Consistent practice detected</p>
     </div>
 
-    <div class="summary-card sessions">
+    <div class="summary-card">
       <h4>Total Sessions</h4>
       <div class="count">18</div>
       <p>Completed assessments</p>
@@ -56,87 +59,100 @@
     <div class="skill-card">
       <h5>Fluency</h5>
       <div class="bar green"><span style="width:82%"></span></div>
-      <p>Good flow detected</p>
+      <p>Smooth speech flow</p>
     </div>
 
     <div class="skill-card">
       <h5>Clarity</h5>
       <div class="bar purple"><span style="width:75%"></span></div>
-      <p>Speech mostly clear</p>
+      <p>Mostly clear articulation</p>
     </div>
 
   </div>
 
-  <!-- WEEKLY GRAPH -->
+  <!-- REAL LINE GRAPH -->
   <div class="dashboard-block">
-    <h3>Weekly Progress</h3>
-
-    <div class="graph-bars">
-      <span style="height:40%"></span>
-      <span style="height:55%"></span>
-      <span style="height:52%"></span>
-      <span style="height:65%"></span>
-      <span style="height:72%"></span>
-      <span style="height:80%"></span>
-      <span style="height:88%"></span>
-    </div>
-
-    <p class="graph-note">Last 7 practice sessions</p>
+    <h3>Speech Progress Over Time</h3>
+    <canvas id="progressChart" height="120"></canvas>
   </div>
 
   <!-- ASSESSMENT HISTORY -->
   <div class="dashboard-block">
     <h3>Assessment History</h3>
 
-    <div class="history-table">
-
-      <div class="history-row header">
-        <span>Date</span>
-        <span>Type</span>
-        <span>Score</span>
-        <span>Status</span>
-        <span>Action</span>
-      </div>
-
-      <div class="history-row">
-        <span>12 Feb 2026</span>
-        <span>Sentence</span>
-        <span>78%</span>
-        <span class="status good">Good</span>
-        <button>View</button>
-      </div>
-
-      <div class="history-row">
-        <span>10 Feb 2026</span>
-        <span>Word</span>
-        <span>64%</span>
-        <span class="status improve">Needs Improvement</span>
-        <button>View</button>
-      </div>
-
-      <div class="history-row">
-        <span>08 Feb 2026</span>
-        <span>Phoneme</span>
-        <span>82%</span>
-        <span class="status good">Good</span>
-        <button>View</button>
-      </div>
-
+    <div class="history-row header">
+      <span>Date</span>
+      <span>Type</span>
+      <span>Score</span>
+      <span>Status</span>
+      <span>Action</span>
     </div>
-  </div>
 
-  <!-- RECENT ACTIVITY -->
-  <div class="dashboard-block">
-    <h3>Recent Activity</h3>
-    <ul class="activity-list">
-      <li>✔ Practiced /th/ sound</li>
-      <li>✔ Completed sentence assessment</li>
-      <li>✔ Reviewed pronunciation feedback</li>
-      <li>✔ Practiced word “right”</li>
-    </ul>
+    <div class="history-row">
+      <span>12 Feb 2026</span>
+      <span>Sentence</span>
+      <span>78%</span>
+      <span class="status good">Good</span>
+      <button>View</button>
+    </div>
+
+    <div class="history-row">
+      <span>10 Feb 2026</span>
+      <span>Word</span>
+      <span>64%</span>
+      <span class="status improve">Needs Improvement</span>
+      <button>View</button>
+    </div>
+
+    <div class="history-row">
+      <span>08 Feb 2026</span>
+      <span>Phoneme</span>
+      <span>82%</span>
+      <span class="status good">Good</span>
+      <button>View</button>
+    </div>
+
   </div>
 
 </section>
+
+<!-- Chart Script -->
+<script>
+  const ctx = document.getElementById('progressChart').getContext('2d');
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['Session 1','2','3','4','5','6','7'],
+      datasets: [{
+        label: 'Overall Score (%)',
+        data: [52, 58, 60, 65, 70, 75, 78],
+        borderColor: '#2563eb',
+        backgroundColor: 'rgba(37,99,235,0.15)',
+        fill: true,
+        tension: 0.4,
+        pointRadius: 5,
+        pointBackgroundColor: '#2563eb'
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { enabled: true }
+      },
+      scales: {
+        y: {
+          min: 0,
+          max: 100,
+          ticks: {
+            stepSize: 20
+          }
+        }
+      }
+    }
+  });
+</script>
 
 </body>
 </html>
