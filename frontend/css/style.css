@@ -569,3 +569,267 @@ p {
   text-align: center;
   margin-top: 40px;
 }
+
+/* RESULTS PAGE */
+.results-hero {
+  padding: 180px 80px 120px;
+  background: linear-gradient(135deg,#0a4bff,#2563eb,#eaf2ff);
+  text-align: center;
+}
+
+.results-hero h1 {
+  color: white;
+}
+
+.results-sub {
+  color: rgba(255,255,255,0.9);
+  margin-top: 8px;
+}
+
+.score-ring.large {
+  margin: 40px auto 20px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: conic-gradient(#ffffff 78%, rgba(255,255,255,0.25) 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.score-ring span {
+  font-size: 38px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.score-note {
+  color: white;
+  opacity: 0.85;
+}
+
+/* RESULTS PAGE */
+.results-hero {
+  padding: 180px 80px 120px;
+  background: linear-gradient(135deg,#0a4bff,#2563eb,#eaf2ff);
+  text-align: center;
+}
+
+.results-hero h1 {
+  color: white;
+}
+
+.results-sub {
+  color: rgba(255,255,255,0.9);
+  margin-top: 8px;
+}
+
+.score-ring.large {
+  margin: 40px auto 20px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: conic-gradient(#ffffff 78%, rgba(255,255,255,0.25) 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.score-ring span {
+  font-size: 38px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.score-note {
+  color: white;
+  opacity: 0.85;
+}
+
+/* ===============================
+   RESULTS PAGE – FINAL OVERRIDE
+   =============================== */
+
+/* RESULTS HERO */
+.results-hero {
+  padding: 180px 80px 120px;
+  background: linear-gradient(135deg,#0a4bff,#2563eb,#eaf2ff);
+  text-align: center;
+}
+
+.results-hero h1 {
+  color: white;
+  font-size: 2.6rem;
+}
+
+.results-sub {
+  margin-top: 8px;
+  color: rgba(255,255,255,0.9);
+  font-size: 1rem;
+}
+
+.score-ring.large {
+  margin: 40px auto 18px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: conic-gradient(#ffffff 78%, rgba(255,255,255,0.25) 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 30px 70px rgba(0,0,0,0.25);
+}
+
+.score-ring span {
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.score-note {
+  color: white;
+  opacity: 0.85;
+}
+
+/* RESULTS CONTENT */
+.results-section {
+  padding: 120px 80px;
+  max-width: 1200px;
+  margin: auto;
+}
+
+/* METRIC CARDS */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap: 30px;
+  margin-bottom: 60px;
+}
+
+.metric-card {
+  background: white;
+  padding: 32px;
+  border-radius: 26px;
+  text-align: center;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.08);
+}
+
+.metric-card h4 {
+  color: #0f172a;
+}
+
+.mini-ring {
+  margin: 18px auto;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: conic-gradient(#2563eb calc(var(--val) * 1%), #e5e7eb 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+/* CONTENT CARD */
+.results-card {
+  background: white;
+  padding: 36px;
+  border-radius: 28px;
+  margin-bottom: 40px;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.08);
+}
+
+.results-card h3 {
+  color: #0f172a;
+  margin-bottom: 16px;
+}
+
+/* AUDIO */
+.audio-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+}
+
+.audio-box p {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+/* WORD FEEDBACK */
+.speech-bubble {
+  background: #f1f5ff;
+  padding: 26px;
+  border-radius: 22px;
+  text-align: center;
+}
+
+.speech-bubble span {
+  margin: 0 4px;
+  font-weight: 600;
+}
+
+.ok { color: #16a34a; }
+.warn { color: #f59e0b; }
+
+/* AI INSIGHTS */
+.ai-insights {
+  list-style: disc;
+  padding-left: 20px;
+  opacity: 0.85;
+}
+
+/* RECOMMENDATIONS */
+.recommend-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap: 20px;
+}
+
+.recommend-card {
+  background: linear-gradient(135deg,#2563eb,#60a5fa);
+  color: white;
+  padding: 22px;
+  border-radius: 22px;
+  text-align: center;
+  box-shadow: 0 20px 45px rgba(37,99,235,0.35);
+}
+
+/* ACTION BUTTONS */
+.results-actions {
+  margin-top: 60px;
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+}
+
+.btn-outline {
+  border: 2px solid #2563eb;
+  color: #2563eb;
+  padding: 14px 32px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.btn-outline:hover {
+  background: #2563eb;
+  color: white;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .results-hero {
+    padding: 150px 30px 100px;
+  }
+
+  .results-section {
+    padding: 100px 30px;
+  }
+
+  .audio-compare {
+    grid-template-columns: 1fr;
+  }
+}
+
+
