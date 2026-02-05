@@ -80,12 +80,12 @@ async function submitAssessment() {
     return;
   }
 
-  const blob = new Blob(audioChunks, { type: "audio/webm" });
+  const blob = new Blob(audioChunks, { type: "audio/wav" });
   const formData = new FormData();
 
   formData.append("user_id", "demo_user");
   formData.append("sentence", document.getElementById("sentenceText").innerText);
-  formData.append("audio", blob, "recording.webm");
+  formData.append("audio", blob, "recording.wav");
 
   try {
     const res = await fetch("http://127.0.0.1:8000/assessment/upload", {
@@ -99,7 +99,11 @@ async function submitAssessment() {
     }
 
     const data = await res.json();
+
     localStorage.setItem("assessment_id", data.assessment_id);
+    localStorage.setItem("score", data.score || 0);
+    localStorage.setItem("feedback", data.feedback || "No feedback yet");
+
     window.location.href = "results.html";
 
   } catch (e) {

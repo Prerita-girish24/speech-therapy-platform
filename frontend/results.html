@@ -36,7 +36,7 @@
   <div class="metrics-grid">
     <div class="metric-card">
       <h4>Pronunciation</h4>
-      <div class="mini-ring">0%</div>
+      <div class="mini-ring" id="pronunciationScore">0%</div>
       <p>Based on word accuracy</p>
     </div>
 
@@ -48,7 +48,7 @@
 
     <div class="metric-card">
       <h4>Clarity</h4>
-      <div class="mini-ring">0%</div>
+      <div class="mini-ring" id="clarityScore">0%</div>
       <p>Phoneme precision</p>
     </div>
   </div>
@@ -71,29 +71,36 @@
 </section>
 
 <script>
-document.addEventListener("DOMContentLoaded", async () => {
-  const id = localStorage.getItem("assessment_id");
-  if (!id) return;
+document.addEventListener("DOMContentLoaded", () => {
+  const score = localStorage.getItem("score") || 0;
+  const feedback = localStorage.getItem("feedback") || "No feedback available.";
 
-  const res = await fetch(`http://127.0.0.1:8000/assessment/${id}`);
-  const data = await res.json();
+  // Overall score
+  document.getElementById("overallScore").innerText = score + "%";
 
-  document.getElementById("overallScore").innerText =
-    data.scores.overall_score + "%";
+  // Split score logically (mock for demo)
+  document.getElementById("pronunciationScore").innerText = score + "%";
+  document.getElementById("fluencyScore").innerText = Math.max(score - 5, 0) + "%";
+  document.getElementById("clarityScore").innerText = Math.max(score - 10, 0) + "%";
 
-  document.getElementById("fluencyScore").innerText =
-    data.scores.fluency + "%";
-
+  // Word feedback (simple demo)
   const bubble = document.getElementById("wordFeedback");
-  Object.keys(data.scores.word_scores).forEach(word => {
+  const words = feedback.split(" ");
+  words.forEach(word => {
     const span = document.createElement("span");
-    span.className = data.scores.word_scores[word] < 0.7 ? "warn" : "ok";
+    span.className = "ok";
     span.innerText = word;
     bubble.appendChild(span);
   });
 
+  // Insights
   const insights = document.getElementById("insights");
-  data.recommendations.tips.forEach(tip => {
+  const tips = [
+    "Maintain a steady speaking pace",
+    "Focus on clear pronunciation",
+    "Practice consistently for improvement"
+  ];
+  tips.forEach(tip => {
     const li = document.createElement("li");
     li.innerText = tip;
     insights.appendChild(li);
