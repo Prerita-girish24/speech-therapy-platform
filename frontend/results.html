@@ -10,15 +10,17 @@
 <body>
 
 <nav class="navbar">
-  <div class="logo">
+  <div class="logo" onclick="goHome()" style="cursor: pointer;">
     <div class="logo-mark">
       <span class="v-letter">V</span>
       <span class="wave"></span>
     </div>
     <span class="logo-text"><strong>Vox</strong>Flow</span>
   </div>
+
   <a class="btn-dark" href="dashboard.html">Dashboard</a>
 </nav>
+
 
 <section class="results-hero">
   <div class="results-hero-content">
@@ -69,44 +71,47 @@
   </div>
 
 </section>
-
 <script>
+  function goHome() {
+  window.location.href = "index.html";
+  }
+  
 document.addEventListener("DOMContentLoaded", () => {
-  const score = localStorage.getItem("score") || 0;
-  const feedback = localStorage.getItem("feedback") || "No feedback available.";
+  const pronunciation = Number(localStorage.getItem("pronunciation")) || 0;
+  const fluency = Number(localStorage.getItem("fluency")) || 0;
+  const clarity = Number(localStorage.getItem("clarity")) || 0;
+  const overall = Number(localStorage.getItem("overall")) || 0;
+  const feedback = localStorage.getItem("feedback") || "";
+  const spokenText = localStorage.getItem("spoken_text") || "";
 
-  // Overall score
-  document.getElementById("overallScore").innerText = score + "%";
+  // Scores
+  document.getElementById("overallScore").innerText = overall + "%";
+  document.getElementById("pronunciationScore").innerText = pronunciation + "%";
+  document.getElementById("fluencyScore").innerText = fluency + "%";
+  document.getElementById("clarityScore").innerText = clarity + "%";
 
-  // Split score logically (mock for demo)
-  document.getElementById("pronunciationScore").innerText = score + "%";
-  document.getElementById("fluencyScore").innerText = Math.max(score - 5, 0) + "%";
-  document.getElementById("clarityScore").innerText = Math.max(score - 10, 0) + "%";
+  // Feedback
+  document.getElementById("wordFeedback").innerText =
+    feedback || "No feedback available.";
 
-  // Word feedback (simple demo)
-  const bubble = document.getElementById("wordFeedback");
-  const words = feedback.split(" ");
-  words.forEach(word => {
-    const span = document.createElement("span");
-    span.className = "ok";
-    span.innerText = word;
-    bubble.appendChild(span);
-  });
-
-  // Insights
+  // What the system noticed
   const insights = document.getElementById("insights");
-  const tips = [
-    "Maintain a steady speaking pace",
-    "Focus on clear pronunciation",
-    "Practice consistently for improvement"
-  ];
-  tips.forEach(tip => {
+  insights.innerHTML = "";
+
+  if (spokenText && spokenText.trim().length > 0) {
     const li = document.createElement("li");
-    li.innerText = tip;
+    li.innerText = "System heard: " + spokenText;
     insights.appendChild(li);
-  });
+  } else {
+    const li = document.createElement("li");
+    li.innerText = "No speech detected clearly.";
+    insights.appendChild(li);
+  }
 });
 </script>
+
+
+
 
 </body>
 </html>

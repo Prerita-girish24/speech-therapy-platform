@@ -1,69 +1,101 @@
-from fastapi import APIRouter, UploadFile, File, Form
-import uuid
-import os
-import whisper
-from jiwer import wer
+from fastapi import APIRouter, UploadFile, Form
+from app.db.mongo import db
 from datetime import datetime
+import whisper
+import tempfile
+import os
+import uuid
 
-from app.core.database import db   # ✅ MongoDB connection
-
-router = APIRouter(prefix="/assessment", tags=["Assessment"])
-
-UPLOAD_DIR = "uploads"
-os.makedirs(UPLOAD_DIR, exist_ok=True)
-
-# Load Whisper model once (CPU)
+router = APIRouter()
 model = whisper.load_model("base")
 
 
-@router.post("/upload")
+@router.post("/assessment/upload")
 async def upload_assessment(
     user_id: str = Form(...),
     sentence: str = Form(...),
-    audio: UploadFile = File(...)
+    audio: UploadFile = None
 ):
-    assessment_id = str(uuid.uuid4())
+    try:
+        # ---- Save audio temporarily ----
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".webm") as tmp:
+            tmp.write(await audio.read())
+            audio_path = tmp.name
 
-    # ---------------- SAVE AUDIO ----------------
-    audio_path = os.path.join(UPLOAD_DIR, f"{assessment_id}.wav")
-    with open(audio_path, "wb") as f:
-        f.write(await audio.read())
+        # ---- Transcribe ----
+        result = model.transcribe(audio_path)
+        spoken_text = result.get("text", "").strip()
 
-    # ---------------- TRANSCRIBE ----------------
-    result = model.transcribe(audio_path)
-    predicted_text = result["text"].strip()
+        os.remove(audio_path)
 
-    # ---------------- SCORE ----------------
-    error_rate = wer(sentence.lower(), predicted_text.lower())
-    score = max(0, min(100, int((1 - error_rate) * 100)))
+        # ---- Base score logic ----
+        if not spoken_text:
+            base_score = 0
+        else:
+            base_score = min(
+                100,
+                int(len(spoken_text) / max(len(sentence), 1) * 100)
+            )
 
-    if score >= 85:
-        feedback = "Excellent pronunciation and clarity."
-    elif score >= 65:
-        feedback = "Good speech with minor pronunciation issues."
-    else:
-        feedback = "Needs improvement. Focus on clear articulation."
+        # ---- Skill-wise scores ----
+        pronunciation = max(min(base_score, 100), 0)
+        fluency = max(min(base_score - 5, 100), 0)
+        clarity = max(min(base_score - 10, 100), 0)
 
-    # ---------------- SAVE TO DB (CRITICAL FIX) ----------------
-    assessment_doc = {
-        "assessment_id": assessment_id,
-        "user_id": user_id.strip(),
-        "sentence": sentence,
-        "transcription": predicted_text,
-        "scores": {
-            "overall_score": score,
-            "weak_phonemes": []  # future expansion
-        },
-        "feedback": feedback,
-        "created_at": datetime.utcnow()
-    }
+        overall = int((pronunciation + fluency + clarity) / 3)
 
-    await db.assessments.insert_one(assessment_doc)
+        # ---- Feedback ----
+        if overall >= 80:
+            feedback = "Good clarity and pronunciation. Keep it up."
+        elif overall >= 50:
+            feedback = "Fair attempt. Focus on pronunciation and pacing."
+        else:
+            feedback = "Needs improvement. Focus on clear articulation."
 
-    # ---------------- RESPONSE ----------------
-    return {
-        "assessment_id": assessment_id,
-        "score": score,
-        "spoken_text": predicted_text,
-        "feedback": feedback
-    }
+        # ---- Session metadata ----
+        session_id = str(uuid.uuid4())
+        timestamp = datetime.utcnow()
+
+        # ---- SAVE TO MONGODB ----
+        assessment_doc = {
+            "user_id": user_id,
+            "pronunciation": pronunciation,
+            "fluency": fluency,
+            "clarity": clarity,
+            "overall": overall,
+            "spoken_text": spoken_text,
+            "created_at": timestamp
+        }
+
+        await db.assessments.insert_one(assessment_doc)
+
+        # ---- RESPONSE ----
+        return {
+            "session_id": session_id,
+            "user_id": user_id,
+            "timestamp": timestamp.isoformat(),
+            "scores": {
+                "pronunciation": pronunciation,
+                "fluency": fluency,
+                "clarity": clarity,
+                "overall": overall
+            },
+            "spoken_text": spoken_text,
+            "feedback": feedback
+        }
+
+    except Exception as e:
+        print("ASSESSMENT ERROR:", e)
+        return {
+            "session_id": None,
+            "user_id": user_id,
+            "timestamp": None,
+            "scores": {
+                "pronunciation": 0,
+                "fluency": 0,
+                "clarity": 0,
+                "overall": 0
+            },
+            "spoken_text": "",
+            "feedback": "Error analyzing speech."
+        }

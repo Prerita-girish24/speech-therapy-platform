@@ -242,6 +242,17 @@ let sentences = [
   "Practice makes your speech perfect."
 ];
 
+
+if (
+  localStorage.getItem("is_logged_in") !== "true" ||
+  !localStorage.getItem("user_id")
+) {
+  alert("Please login first to access Practice.");
+  window.location.href = "login.html";
+}
+
+
+
 let index = 0;
 
 function updateSentence() {
