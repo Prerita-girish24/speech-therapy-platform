@@ -10,7 +10,7 @@ def run_ai_pipeline(audio_path: str, sentence: str) -> dict:
     weak_phonemes = scoring_result["weak_phonemes"]
     overall_score = scoring_result["overall_score"]
 
-    # ✅ Derive recommendation level
+    # Derive recommendation level
     if overall_score >= 90:
         recommendation_level = "advanced"
     elif overall_score >= 75:
@@ -20,7 +20,7 @@ def run_ai_pipeline(audio_path: str, sentence: str) -> dict:
     else:
         recommendation_level = "basic"
 
-    # ✅ ALWAYS generate recommendations 
+    # ALWAYS generate recommendations 
     recommendations = generate_recommendations_llm(
         weak_phonemes=weak_phonemes,
         word_scores=word_scores,

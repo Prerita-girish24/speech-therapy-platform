@@ -33,4 +33,5 @@ def score_words(sentence: str, phoneme_scores: dict):
             "label": label
         }
 
+    
     return word_scores

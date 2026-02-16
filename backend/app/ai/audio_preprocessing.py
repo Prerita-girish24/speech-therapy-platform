@@ -4,44 +4,58 @@ import numpy as np
 import os
 import uuid
 
+
 def clean_audio(
     input_path: str,
     output_dir: str = "uploads/cleaned",
     target_sr: int = 16000
-) -> tuple[str, float]:
+):
     """
-    Cleans audio by:
-    - Resampling to 16kHz
-    - Normalization
-    - Silence trimming
+    Clean audio safely for AI processing.
 
-    Returns:
-    - cleaned_audio_path
-    - duration (seconds)
+    - Accepts any format librosa supports (wav, webm, mp3, m4a, etc.)
+    - Resamples to 16k
+    - Normalizes amplitude
+    - Trims silence
     """
 
     os.makedirs(output_dir, exist_ok=True)
 
-    # Load audio
-    audio, sr = librosa.load(input_path, sr=target_sr)
+    # ----------------------------
+    # LOAD AUDIO SAFELY
+    # ----------------------------
+    try:
+        audio, sr = librosa.load(input_path, sr=target_sr)
+    except Exception as e:
+        print("❌ Audio loading failed:", e)
+        raise ValueError("Unsupported or corrupted audio file")
 
     if audio is None or len(audio) == 0:
         raise ValueError("Empty audio file")
 
-    # Normalize amplitude
+    # ----------------------------
+    # NORMALIZE
+    # ----------------------------
     max_val = np.max(np.abs(audio))
     if max_val > 0:
         audio = audio / max_val
 
-    # Trim silence
-    audio, _ = librosa.effects.trim(audio, top_db=40)
+    # ----------------------------
+    # TRIM SILENCE
+    # ----------------------------
+    try:
+        audio, _ = librosa.effects.trim(audio, top_db=25)
+    except Exception as e:
+        print("⚠ Silence trim failed:", e)
 
-    if audio is None or len(audio) == 0:
+    if len(audio) == 0:
         raise ValueError("Audio became empty after trimming")
 
-    duration = round(len(audio) / target_sr, 2)
+    duration = len(audio) / target_sr
 
-    # Save cleaned audio
+    # ----------------------------
+    # SAVE CLEANED FILE
+    # ----------------------------
     cleaned_filename = f"{uuid.uuid4()}.wav"
     cleaned_path = os.path.join(output_dir, cleaned_filename)
 
