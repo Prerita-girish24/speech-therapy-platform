@@ -29,15 +29,6 @@
     </p>
   </div>
 
-  <div class="assessment-card instructions">
-    <h4>How it works</h4>
-    <ul>
-      <li>✔ Read the displayed sentence clearly</li>
-      <li>✔ Record your speech using the microphone</li>
-      <li>✔ Submit to receive pronunciation feedback</li>
-    </ul>
-  </div>
-
   <div class="assessment-card sentence-box">
     <p class="sentence-count" id="sentenceCount"></p>
     <h3 id="sentenceText"></h3>
@@ -50,24 +41,15 @@
 
   <div class="assessment-card record-box">
     <div class="record-actions">
-      <button type="button" class="record-btn start" onclick="startRecording()">🎙 Start</button>
-      <button type="button" class="record-btn stop" onclick="stopRecording()">⏹ Stop</button>
-      <button type="button" class="record-btn retry" onclick="retryRecording()">🔁 Retry</button>
+      <button class="record-btn start" onclick="startRecording()">🎙 Start</button>
+      <button class="record-btn stop" onclick="stopRecording()">⏹ Stop</button>
+      <button class="record-btn retry" onclick="retryRecording()">🔁 Retry</button>
     </div>
     <p class="record-status" id="recordStatus">Recording status: Not started</p>
   </div>
 
-  <div class="assessment-card tips">
-    <h4>Recording Tips</h4>
-    <ul>
-      <li>Speak naturally and clearly</li>
-      <li>Avoid background noise</li>
-      <li>Maintain steady pace</li>
-    </ul>
-  </div>
-
   <div class="submit-box">
-    <button type="button" class="btn-cta" onclick="submitAssessment()">
+    <button class="btn-cta" onclick="submitAssessment()">
       Submit for Analysis
     </button>
   </div>
@@ -75,28 +57,25 @@
 </section>
 
 <script>
-/* ================= SENTENCES ================= */
+const BACKEND_URL = "http://127.0.0.1:8000";
+
 const sentences = [
-  "The quick brown fox jumps over the lazy dog.",
-  "She sells seashells by the seashore.",
-  "Practice makes perfect in every skill.",
-  "Clear speech builds confidence.",
-  "Consistency leads to improvement."
+  "The quick brown fox jumps over the lazy dog",
+  "She sells seashells by the seashore",
+  "Practice makes perfect in every skill",
+  "Clear speech builds confidence",
+  "Consistency leads to improvement"
 ];
 
 let currentIndex = 0;
+let mediaRecorder;
+let audioChunks = [];
+let audioBlob = null;
 
-/* ================= RECORDING ================= */
-let streamRef = null;
-let recorder = null;
-let chunks = [];
+/* INIT */
+window.onload = updateSentence;
 
-/* ================= INIT ================= */
-window.onload = () => {
-  updateSentence();
-};
-
-/* ================= SENTENCE ================= */
+/* SENTENCE NAV */
 function updateSentence() {
   document.getElementById("sentenceText").innerText = sentences[currentIndex];
   document.getElementById("sentenceCount").innerText =
@@ -113,65 +92,75 @@ function prevSentence() {
   updateSentence();
 }
 
-/* ================= RECORDING ================= */
-function startRecording() {
-  navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
-    streamRef = stream;
-    recorder = new MediaRecorder(stream);
-    chunks = [];
+/* RECORDING (WAV) */
+async function startRecording() {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  mediaRecorder = new MediaRecorder(stream, { mimeType: "audio/webm" });
 
-    recorder.ondataavailable = e => chunks.push(e.data);
-    recorder.start();
+  audioChunks = [];
+  mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+  mediaRecorder.start();
 
-    document.getElementById("recordStatus").innerText =
-      "Recording status: Recording...";
-  });
+  document.getElementById("recordStatus").innerText =
+    "Recording status: Recording...";
 }
 
 function stopRecording() {
-  if (recorder) recorder.stop();
+  if (!mediaRecorder) return;
 
-  if (streamRef) {
-    streamRef.getTracks().forEach(t => t.stop());
-    streamRef = null;
-  }
-
-  document.getElementById("recordStatus").innerText =
-    "Recording status: Ready to submit ✓";
+  mediaRecorder.stop();
+  mediaRecorder.onstop = () => {
+    audioBlob = new Blob(audioChunks, { type: "audio/wav" });
+    document.getElementById("recordStatus").innerText =
+      "Recording status: Ready to submit ✓";
+  };
 }
 
 function retryRecording() {
-  chunks = [];
+  audioChunks = [];
+  audioBlob = null;
   document.getElementById("recordStatus").innerText =
     "Recording status: Ready to record again";
 }
 
-/* ================= SUBMIT ================= */
-function submitAssessment() {
-  if (chunks.length === 0) {
+/* SUBMIT */
+async function submitAssessment() {
+  if (!audioBlob) {
     alert("Please record audio first.");
     return;
   }
 
-  const fd = new FormData();
-  fd.append("user_id", "demo_user");
-  fd.append("sentence", document.getElementById("sentenceText").innerText);
-  fd.append("audio", new Blob(chunks, { type: "audio/webm" }));
+  const formData = new FormData();
+  formData.append("user_id", localStorage.getItem("user_id") || "demo_user");
+  formData.append("sentence", document.getElementById("sentenceText").innerText);
+  formData.append("audio", audioBlob, "speech.wav");
 
-  fetch("http://127.0.0.1:8000/assessment/upload", {
-    method: "POST",
-    body: fd
-  }).catch(() => {});
+  try {
+    const res = await fetch(`${BACKEND_URL}/assessment/upload`, {
+      method: "POST",
+      body: formData
+    });
 
-  // 🔥 LET BROWSER HANDLE NAVIGATION
-  localStorage.setItem("score", 0);
-  localStorage.setItem("feedback", "Speech analyzed successfully.");
+    const data = await res.json();
 
-  // Native navigation (NOT JS redirect)
-  document.location.replace("results.html");
+    if (!res.ok) {
+      alert(data.detail || "Assessment failed");
+      return;
+    }
+
+    /* STORE REAL DATA */
+    localStorage.setItem("assessment_id", data.assessment_id);
+    localStorage.setItem("scores", JSON.stringify(data.scores));
+    localStorage.setItem("recommendations", JSON.stringify(data.recommendations));
+    localStorage.setItem("level", data.level);
+
+    window.location.href = "results.html";
+
+  } catch (err) {
+    alert("Backend not reachable");
+  }
 }
 </script>
-
 
 </body>
 </html>

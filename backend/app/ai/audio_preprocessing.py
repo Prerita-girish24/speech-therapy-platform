@@ -34,7 +34,7 @@ def clean_audio(
         audio = audio / max_val
 
     # Trim silence
-    audio, _ = librosa.effects.trim(audio, top_db=25)
+    audio, _ = librosa.effects.trim(audio, top_db=40)
 
     if audio is None or len(audio) == 0:
         raise ValueError("Audio became empty after trimming")

@@ -18,7 +18,6 @@
         Start your personalized speech therapy experience
         with adaptive exercises and progress tracking.
       </p>
-
       <div class="brand-glow"></div>
     </div>
 
@@ -27,26 +26,83 @@
       <h2>Create Account</h2>
       <p class="sub">Join VoxFlow and begin improving today</p>
 
-      <form>
-        <input type="text" placeholder="Full name" required>
-        <input type="email" placeholder="Email address" required>
-        <input type="password" placeholder="Password" required>
-        <input type="password" placeholder="Confirm password" required>
+      <form id="registerForm">
+        <input type="text" id="full_name" placeholder="Full name" required>
+        <input type="email" id="email" placeholder="Email address" required>
+        <input type="password" id="password" placeholder="Password" required>
+        <input type="password" id="confirm_password" placeholder="Confirm password" required>
 
-        <button class="btn-primary">Create Account</button>
+        <button type="submit" class="btn-primary">Create Account</button>
       </form>
 
       <div class="divider">or</div>
 
-      <button class="btn-google">Sign up with Google</button>
+      <button class="btn-google" disabled>
+        Sign up with Google (coming soon)
+      </button>
 
       <p class="footer-text">
         Already have an account?
         <a href="login.html">Login</a>
       </p>
+
+      <p id="errorMsg" style="color:red; margin-top:10px;"></p>
     </div>
 
   </div>
+
+<script>
+const BACKEND_URL = "http://127.0.0.1:8000";
+
+document.getElementById("registerForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const full_name = document.getElementById("full_name").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const confirm_password = document.getElementById("confirm_password").value;
+  const errorMsg = document.getElementById("errorMsg");
+
+  errorMsg.innerText = "";
+
+  if (password !== confirm_password) {
+    errorMsg.innerText = "Passwords do not match";
+    return;
+  }
+
+  try {
+    const res = await fetch(`${BACKEND_URL}/auth/register`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        full_name,
+        email,
+        password,
+        confirm_password
+      })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      errorMsg.innerText = data.detail || "Registration failed";
+      return;
+    }
+
+    // ✅ STORE USER CONTEXT
+    localStorage.setItem("user_id", email);
+    localStorage.setItem("full_name", data.full_name);
+
+    alert("Registration successful!");
+    window.location.href = "dashboard.html";
+
+  } catch (err) {
+    errorMsg.innerText = "Backend not reachable";
+  }
+});
+</script>
 
 </body>
 </html>

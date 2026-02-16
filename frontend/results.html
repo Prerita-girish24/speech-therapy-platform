@@ -58,10 +58,21 @@
     <div class="speech-bubble" id="wordFeedback"></div>
   </div>
 
-  <div class="results-card">
+  <div class="results-actions">
+    <a href="assessment.html" class="btn-outline">
+      Try Another Sentence
+    </a>
+
+    <a href="recommendations.html" class="btn-cta">
+      View Personalized Recommendations →
+    </a>
+  </div>
+
+
+  <!-- <div class="results-card">
     <h3>What the system noticed</h3>
     <ul class="ai-insights" id="insights"></ul>
-  </div>
+  </div> -->
 
   <div class="results-actions">
     <a href="assessment.html" class="btn-cta">Try Another Sentence</a>
@@ -71,42 +82,101 @@
 </section>
 
 <script>
-document.addEventListener("DOMContentLoaded", () => {
-  const score = localStorage.getItem("score") || 0;
-  const feedback = localStorage.getItem("feedback") || "No feedback available.";
+document.addEventListener("DOMContentLoaded", async () => {
+  const BACKEND_URL = "http://127.0.0.1:8000";
+  const assessmentId = localStorage.getItem("assessment_id");
 
-  // Overall score
-  document.getElementById("overallScore").innerText = score + "%";
+  if (!assessmentId) {
+    alert("No assessment found. Please try again.");
+    return;
+  }
 
-  // Split score logically (mock for demo)
-  document.getElementById("pronunciationScore").innerText = score + "%";
-  document.getElementById("fluencyScore").innerText = Math.max(score - 5, 0) + "%";
-  document.getElementById("clarityScore").innerText = Math.max(score - 10, 0) + "%";
+  try {
+    const res = await fetch(`${BACKEND_URL}/assessment/${assessmentId}`);
+    const data = await res.json();
 
-  // Word feedback (simple demo)
-  const bubble = document.getElementById("wordFeedback");
-  const words = feedback.split(" ");
-  words.forEach(word => {
-    const span = document.createElement("span");
-    span.className = "ok";
-    span.innerText = word;
-    bubble.appendChild(span);
-  });
+    const scores = data.scores;
+    const recommendations = data.recommendations || {};
 
-  // Insights
-  const insights = document.getElementById("insights");
-  const tips = [
-    "Maintain a steady speaking pace",
-    "Focus on clear pronunciation",
-    "Practice consistently for improvement"
-  ];
-  tips.forEach(tip => {
-    const li = document.createElement("li");
-    li.innerText = tip;
-    insights.appendChild(li);
-  });
+    /* ======================
+       OVERALL SCORE
+    ====================== */
+    document.getElementById("overallScore").innerText =
+      scores.overall_score + "%";
+
+    /* ======================
+       METRICS
+    ====================== */
+    const wordScores = scores.word_scores || {};
+    const phonemeScores = scores.phoneme_scores || {};
+
+    const avgWord =
+      Object.values(wordScores).length
+        ? Math.round(
+            Object.values(wordScores)
+              .reduce((a, b) => a + b.score, 0) /
+              Object.values(wordScores).length * 100
+          )
+        : scores.overall_score;
+
+    const avgPhoneme =
+      Object.values(phonemeScores).length
+        ? Math.round(
+            Object.values(phonemeScores)
+              .reduce((a, b) => a + b, 0) /
+              Object.values(phonemeScores).length * 100
+          )
+        : scores.overall_score;
+
+    document.getElementById("pronunciationScore").innerText = avgWord + "%";
+    document.getElementById("fluencyScore").innerText =
+      Math.round(scores.fluency * 100) + "%";
+    document.getElementById("clarityScore").innerText = avgPhoneme + "%";
+
+    /* ======================
+       WORD-LEVEL FEEDBACK
+    ====================== */
+    const bubble = document.getElementById("wordFeedback");
+    bubble.innerHTML = "";
+
+    Object.entries(wordScores).forEach(([word, meta]) => {
+      const span = document.createElement("span");
+      span.innerText = word;
+
+      if (meta.label === "correct") span.className = "ok";
+      else if (meta.label === "weak") span.className = "warn";
+      else span.className = "bad";
+
+      bubble.appendChild(span);
+    });
+
+    /* ======================
+       INSIGHTS / RECOMMENDATIONS
+    ====================== */
+    /*const insights = document.getElementById("insights");
+    insights.innerHTML = "";
+
+    if (recommendations.summary) {
+      const li = document.createElement("li");
+      li.innerText = recommendations.summary;
+      insights.appendChild(li);
+    }
+
+    if (recommendations.practice_sentences?.practice) {
+      recommendations.practice_sentences.practice.slice(0, 3).forEach(s => {
+        const li = document.createElement("li");
+        li.innerText = "Practice: " + s;
+        insights.appendChild(li);
+      });
+    }*/
+
+  } catch (err) {
+    console.error(err);
+    alert("Failed to load results.");
+  }
 });
 </script>
+
 
 </body>
 </html>
