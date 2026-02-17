@@ -6,197 +6,143 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <style>
-*{
-  margin:0;
-  padding:0;
-  box-sizing:border-box;
-  font-family:"Segoe UI", sans-serif;
+html { font-size: 18px; }
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0f172a;
+  font-family: "Segoe UI", sans-serif;
+  overflow-x: hidden;
+  position: relative;
+  color: #f1f5f9;
 }
 
-body{
-  min-height:100vh;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  background:linear-gradient(135deg,#f8fbff,#eef2ff,#ffffff);
-  position:relative;
-  overflow:auto;
+/* Waves Background */
+.wave-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.25;
+}
+.wave-bg svg { width: 200%; height: 100%; animation: flow 18s linear infinite; }
+@keyframes flow { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.recording .wave-bg { opacity: 0.5; filter: drop-shadow(0 0 20px #60a5fa); }
+
+/* Mic Icon */
+.mic-icon { position: absolute; top: 60px; right: 60px; width: 70px; height: 70px; opacity: 0; z-index: 20; transition: 0.3s; }
+.recording .mic-icon { opacity: 1; animation: pulse 1.2s infinite; }
+@keyframes pulse { 0%{transform:scale(1);} 50%{transform:scale(1.15);} 100%{transform:scale(1);} }
+
+/* Main Card */
+.app-wrapper {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 900px;
+  background: #1e293b;
+  padding: 60px;
+  border-radius: 28px;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+  text-align: center;
+  animation: fadeUp 0.9s ease both;
 }
 
-/* ================= BACKGROUND WAVES ================= */
+/* Headings */
+h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  background: linear-gradient(90deg,#60a5fa,#3b82f6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 8px;
+}
+.subtitle { font-size: 1rem; color: #cbd5e1; margin-bottom: 30px; }
 
-.wave-bg{
-  position:fixed;
-  inset:0;
-  z-index:0;
-  pointer-events:none;
-  opacity:0.3;
+/* Sentence Box */
+.sentence-box {
+  margin-top: 40px;
+  padding: 28px 24px;
+  background: #111827;
+  border-radius: 22px;
+  box-shadow: 0 15px 40px rgba(37,99,235,0.2);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.sentence-box:hover { transform: translateY(-5px); box-shadow: 0 25px 60px rgba(37,99,235,0.35); }
+.sentence-box h3 { font-size: 1.25rem; font-weight: 600; color: #f1f5f9; margin-bottom:8px; }
+.sentence-count { font-size: 0.9rem; color: #94a3b8; }
+
+/* Record Buttons */
+.record-actions {
+  margin-top: 30px; display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;
+}
+.record-btn {
+  padding: 14px 28px; border-radius: 999px; border: none; font-weight: 600; cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.record-btn.start { background: linear-gradient(135deg,#2563eb,#60a5fa); color: white; }
+.record-btn.stop { background: linear-gradient(135deg,#dc2626,#ef4444); color: white; }
+.record-btn.retry { background: #64748b; color: white; }
+.record-btn:hover { transform: translateY(-3px); box-shadow: 0 15px 45px rgba(96,165,250,0.4); }
+
+/* Navigation Buttons */
+.nav-btn { background: #2563eb; color: white; padding: 10px 22px; margin-top: 20px; border:none; border-radius:999px; cursor:pointer; font-weight:600; transition:0.3s; }
+.nav-btn:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(96,165,250,0.3); }
+
+/* Status */
+.status { margin-top: 20px; font-size: 0.95rem; opacity: 0.85; font-weight: 500; }
+
+/* Recommend Button */
+.recommend-btn {
+  margin-top: 30px;
+  padding: 16px 40px;
+  border: none;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: linear-gradient(135deg, #2563eb,#60a5fa);
+  color: white;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.recommend-btn:hover { transform: translateY(-4px); box-shadow: 0 18px 50px rgba(96,165,250,0.35); }
+
+@media(max-width:900px){
+  .app-wrapper{ padding: 40px 24px; }
+  h1{ font-size:1.8rem; }
+  .sentence-box h3{ font-size:1.1rem; }
+  .mic-icon{ top:40px; right:20px; width:60px; height:60px; }
 }
 
-.wave-bg svg{
-  width:200%;
-  height:100%;
-  animation:flow 18s linear infinite;
-}
-
-@keyframes flow{
-  from{ transform:translateX(0); }
-  to{ transform:translateX(-50%); }
-}
-
-/* Glow when recording */
-.recording .wave-bg{
-  opacity:0.6;
-  filter:drop-shadow(0 0 15px #6366f1);
-}
-
-/* ================= MIC ICON ================= */
-
-.mic-icon{
-  position:absolute;
-  top:60px;
-  right:60px;
-  width:70px;
-  height:70px;
-  opacity:0;
-  transition:0.3s;
-  z-index:20;
-}
-
-.recording .mic-icon{
-  opacity:1;
-  animation:pulse 1.2s infinite;
-}
-
-@keyframes pulse{
-  0%{ transform:scale(1); }
-  50%{ transform:scale(1.15); }
-  100%{ transform:scale(1); }
-}
-
-/* ================= MAIN CARD ================= */
-
-.app-wrapper{
-  position:relative;
-  z-index:10;
-  width:100%;
-  max-width:900px;
-  background:white;
-  padding:60px;
-  border-radius:28px;
-  box-shadow:0 30px 80px rgba(0,0,0,0.08);
-  text-align:center;
-}
-
-h1{
-  font-size:32px;
-  font-weight:700;
-  background:linear-gradient(90deg,#2563eb,#6366f1);
-  background-clip:text;
-  -webkit-background-clip:text;
-  color:transparent;
-  -webkit-text-fill-color:transparent;
-}
-
-.subtitle{
-  margin-top:8px;
-  color:#64748b;
-}
-
-/* Sentence */
-
-.sentence-box{
-  margin-top:40px;
-  padding:30px;
-  background:#f8fafc;
-  border-radius:18px;
-}
-
-.sentence-box h3{
-  margin-top:10px;
-  font-weight:600;
-  color:#1e293b;
-}
-
-/* Buttons */
-
-.record-actions{
-  margin-top:30px;
-  display:flex;
-  justify-content:center;
-  gap:15px;
-}
-
-.record-btn{
-  padding:12px 26px;
-  border:none;
-  border-radius:999px;
-  font-weight:600;
-  cursor:pointer;
-  transition:.3s;
-}
-
-.start{ background:#2563eb; color:white; }
-.stop{ background:#dc2626; color:white; }   /* RED STOP BUTTON */
-.retry{ background:#94a3b8; color:white; }
-
-.record-btn:hover{
-  transform:translateY(-3px);
-  box-shadow:0 10px 25px rgba(0,0,0,0.15);
-}
-
-.status{
-  margin-top:18px;
-  color:#475569;
-  font-size:14px;
-}
-
-.recommend-btn{
-  margin-top:40px;
-  padding:16px 40px;
-  border:none;
-  border-radius:999px;
-  font-size:15px;
-  font-weight:600;
-  cursor:pointer;
-  background:linear-gradient(135deg,#2563eb,#6366f1);
-  color:white;
-  transition:.3s;
-}
-
-.recommend-btn:hover{
-  transform:translateY(-4px);
-  box-shadow:0 18px 50px rgba(99,102,241,0.3);
-}
 </style>
 </head>
 
 <body>
 
-<!-- Flowing Sound Waves -->
+<!-- Waves -->
 <div class="wave-bg">
 <svg viewBox="0 0 1440 320">
-  <path fill="none" stroke="#6366f1" stroke-width="3"
-    d="M0,160 C200,80 400,240 600,160 C800,80 1000,240 1200,160 C1400,80 1600,240 1800,160" />
-  <path fill="none" stroke="#3b82f6" stroke-width="3"
-    d="M0,200 C200,120 400,280 600,200 C800,120 1000,280 1200,200 C1400,120 1600,280 1800,200" />
+  <path fill="none" stroke="#60a5fa" stroke-width="3" d="M0,160 C200,80 400,240 600,160 C800,80 1000,240 1200,160 C1400,80 1600,240 1800,160" />
+  <path fill="none" stroke="#93c5fd" stroke-width="3" d="M0,200 C200,120 400,280 600,200 C800,120 1000,280 1200,200 C1400,120 1600,280 1800,200" />
 </svg>
 </div>
 
 <!-- Mic Icon -->
-<svg class="mic-icon" viewBox="0 0 24 24" fill="#6366f1">
+<svg class="mic-icon" viewBox="0 0 24 24" fill="#60a5fa">
   <path d="M12 15a3 3 0 003-3V6a3 3 0 10-6 0v6a3 3 0 003 3z"/>
   <path d="M19 11a7 7 0 01-14 0H3a9 9 0 0018 0h-2z"/>
-  <line x1="12" y1="19" x2="12" y2="23" stroke="#6366f1" stroke-width="2"/>
+  <line x1="12" y1="19" x2="12" y2="23" stroke="#60a5fa" stroke-width="2"/>
 </svg>
 
 <div class="app-wrapper">
-
   <h1>Practice Session</h1>
   <p class="subtitle">Read the sentence clearly and record your voice.</p>
 
   <div class="sentence-box">
-    <h3>"The quick brown fox jumps over the lazy dog."</h3>
+    <h3 id="sentence">"The quick brown fox jumps over the lazy dog."</h3>
+    <div class="sentence-count" id="count">Sentence 1 of 3</div>
   </div>
 
   <div class="record-actions">
@@ -205,62 +151,59 @@ h1{
     <button class="record-btn retry" onclick="retryRec()">Retry</button>
   </div>
 
-  <div class="status" id="status">
-    Press Start to begin recording
+  <div style="display:flex;justify-content:center;gap:15px;margin-top:15px;">
+    <button class="nav-btn" onclick="prevSentence()">← Previous</button>
+    <button class="nav-btn" onclick="nextSentence()">Next →</button>
   </div>
 
-  <button class="recommend-btn" onclick="goToRecommendations()">
-    Go to Recommendations →
-  </button>
+  <div class="status" id="status">Press Start to begin recording</div>
 
+  <button class="recommend-btn" onclick="goToRecommendations()">Go to Recommendations →</button>
 </div>
 
 <script>
-<<<<<<< HEAD
-function startRec(){
-  document.body.classList.add("recording");
-  document.getElementById("status").innerText="Recording...";
-  document.getElementById("status").style.color="#dc2626";
-=======
 let sentences = [
   "The quick brown fox jumps over the lazy dog.",
   "She sells seashells by the seashore.",
   "Practice makes your speech perfect."
 ];
-
-
-if (
-  localStorage.getItem("is_logged_in") !== "true" ||
-  !localStorage.getItem("user_id")
-) {
-  alert("Please login first to access Practice.");
-  window.location.href = "login.html";
-}
-
-
-
 let index = 0;
 
 function updateSentence() {
-  document.getElementById("sentence").innerText = '"' + sentences[index] + '"';
+  document.getElementById("sentence").innerText = `"${sentences[index]}"`;
   document.getElementById("count").innerText = `Sentence ${index+1} of ${sentences.length}`;
->>>>>>> b74d3052cdd8862e2e0daba8766c4fa956a0ee30
-}
-
-function stopRec(){
+  document.getElementById("status").innerText = "Press Start to begin recording";
   document.body.classList.remove("recording");
-  document.getElementById("status").innerText="Recording saved ✔";
-  document.getElementById("status").style.color="#16a34a";
 }
 
-function retryRec(){
+function nextSentence() {
+  if(index < sentences.length - 1) { index++; updateSentence(); }
+}
+
+function prevSentence() {
+  if(index > 0) { index--; updateSentence(); }
+}
+
+function startRec() {
+  document.body.classList.add("recording");
+  document.getElementById("status").innerText = "Recording...";
+  document.getElementById("status").style.color = "#ef4444";
+}
+
+function stopRec() {
   document.body.classList.remove("recording");
-  document.getElementById("status").innerText="Retry recording...";
-  document.getElementById("status").style.color="#2563eb";
+  document.getElementById("status").innerText = "Recording saved ✔";
+  document.getElementById("status").style.color = "#22c55e";
 }
 
-function goToRecommendations(){
-  window.location.href="recommendations.html";
+function retryRec() {
+  document.body.classList.remove("recording");
+  document.getElementById("status").innerText = "Retry recording...";
+  document.getElementById("status").style.color = "#60a5fa";
+}
+
+function goToRecommendations() {
+  window.location.href = "recommendations.html";
 }
 </script>
 
