@@ -1,103 +1,162 @@
-from fastapi import APIRouter
-from app.core.database import db
+from fastapi import APIRouter, UploadFile, Form
+from app.db.mongo import db
+from datetime import datetime
+import whisper
+import tempfile
+import os
+import uuid
 
-router = APIRouter(prefix="/progress", tags=["Progress"])
+# 🔹 Phoneme utilities
+from app.ai.phoneme_analysis import extract_phonemes
+from app.ai.phoneme_compare import compare_phonemes
 
-@router.get("/summary/{user_id}")
-async def progress_summary(user_id: str):
-    cursor = db.assessments.find({
-        "user_id": user_id.strip(),
-        "scores": {"$exists": True}
-    })
-
-    total = 0
-    total_score = 0
-    phoneme_frequency = {}
-
-    async for doc in cursor:
-        scores = doc.get("scores", {})
-        overall = scores.get("overall_score")
-
-        if overall is None:
-            continue
-
-        total += 1
-        total_score += overall
-
-        for ph in scores.get("weak_phonemes", []):
-            phoneme_frequency[ph] = phoneme_frequency.get(ph, 0) + 1
-
-    if total == 0:
-        return {"message": "No valid assessments yet"}
-
-    return {
-        "user_id": user_id,
-        "total_attempts": total,
-        "average_score": round(total_score / total, 2),
-        "most_problematic_phonemes": sorted(
-            phoneme_frequency.items(),
-            key=lambda x: x[1],
-            reverse=True
-        )[:5]
-    }
+router = APIRouter()
+model = whisper.load_model("base")
 
 
-@router.get("/history/{user_id}")
-async def assessment_history(user_id: str, limit: int = 10):
-    cursor = (
-        db.assessments
-        .find({
-            "user_id": user_id.strip(),
-            "scores": {"$exists": True}
-        })
-        .sort("created_at", -1)
-        .limit(limit)
-    )
+@router.post("/assessment/upload")
+async def upload_assessment(
+    user_id: str = Form(...),
+    sentence: str = Form(...),
+    audio: UploadFile = None
+):
+    try:
+        # ===============================
+        # 1️⃣ SAVE AUDIO TEMPORARILY
+        # ===============================
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".webm") as tmp:
+            tmp.write(await audio.read())
+            audio_path = tmp.name
 
-    history = []
-    async for doc in cursor:
-        scores = doc.get("scores", {})
+        # ===============================
+        # 2️⃣ TRANSCRIBE USING WHISPER
+        # ===============================
+        result = model.transcribe(audio_path)
+        spoken_text = result.get("text", "").strip()
 
-        history.append({
-            "assessment_id": str(doc["_id"]),
-            "sentence": doc.get("sentence", ""),
-            "overall_score": scores.get("overall_score", 0),
-            "weak_phonemes": scores.get("weak_phonemes", []),
-            "created_at": doc.get("created_at")
-        })
+        os.remove(audio_path)
 
-    return {
-        "user_id": user_id,
-        "count": len(history),
-        "history": history
-    }
-    
-from datetime import datetime, timedelta
+        # ===============================
+        # 3️⃣ BASIC SCORING LOGIC
+        # ===============================
+        if not spoken_text:
+            base_score = 0
+        else:
+            base_score = min(
+                100,
+                int(len(spoken_text) / max(len(sentence), 1) * 100)
+            )
 
+        pronunciation = max(min(base_score, 100), 0)
+        fluency = max(min(base_score - 5, 100), 0)
+        clarity = max(min(base_score - 10, 100), 0)
 
-@router.get("/streak/{user_id}")
-async def daily_streak(user_id: str):
-    cursor = (
-        db.assessments
-        .find({"user_id": user_id.strip()})
-        .sort("created_at", -1)
-    )
+        overall = int((pronunciation + fluency + clarity) / 3)
 
-    dates = set()
-    async for doc in cursor:
-        dates.add(doc["created_at"].date())
+        # ===============================
+        # 4️⃣ TEXT FEEDBACK
+        # ===============================
+        if overall >= 80:
+            feedback = "Good clarity and pronunciation. Keep it up."
+        elif overall >= 50:
+            feedback = "Fair attempt. Focus on pronunciation and pacing."
+        else:
+            feedback = "Needs improvement. Focus on clear articulation."
 
-    if not dates:
-        return {"streak": 0}
+        # ===============================
+        # 5️⃣ PHONEME ANALYSIS
+        # ===============================
+        expected_phonemes = extract_phonemes(sentence)
+        spoken_phonemes = extract_phonemes(spoken_text)
 
-    streak = 0
-    today = datetime.utcnow().date()
+        phoneme_report = compare_phonemes(
+            expected_phonemes,
+            spoken_phonemes
+        )
 
-    while today in dates:
-        streak += 1
-        today -= timedelta(days=1)
+        phonemes_present = phoneme_report["present"]
+        phonemes_missing = phoneme_report["missing"]
 
-    return {
-        "streak": streak
-    }
+        # ===============================
+        # 6️⃣ UPDATE CUMULATIVE PHONEME DIFFICULTY
+        # ===============================
+        for p in phonemes_missing:
+            await db.users.update_one(
+                {"_id": user_id},
+                {"$inc": {f"phoneme_difficulty.{p}": 1}},
+                upsert=True
+            )
 
+        # ===============================
+        # 7️⃣ SESSION METADATA
+        # ===============================
+        session_id = str(uuid.uuid4())
+        timestamp = datetime.utcnow()
+
+        # ===============================
+        # 8️⃣ SAVE ASSESSMENT RECORD
+        # ===============================
+        assessment_doc = {
+            "session_id": session_id,
+            "user_id": user_id,
+            "sentence": sentence,
+            "spoken_text": spoken_text,
+            "scores": {
+                "pronunciation": pronunciation,
+                "fluency": fluency,
+                "clarity": clarity,
+                "overall": overall
+            },
+            "phonemes_present": phonemes_present,
+            "phonemes_missing": phonemes_missing,
+            "created_at": timestamp
+        }
+
+        await db.assessments.insert_one(assessment_doc)
+
+        # ===============================
+        # 9️⃣ FETCH CUMULATIVE DIFFICULTY
+        # ===============================
+        user = await db.users.find_one({"_id": user_id})
+        cumulative_difficulty = (
+            user.get("phoneme_difficulty", {}) if user else {}
+        )
+
+        # ===============================
+        # 🔟 RESPONSE TO FRONTEND
+        # ===============================
+        return {
+            "session_id": session_id,
+            "user_id": user_id,
+            "timestamp": timestamp.isoformat(),
+            "recognized_text": spoken_text,
+            "scores": {
+                "pronunciation": pronunciation,
+                "fluency": fluency,
+                "clarity": clarity,
+                "overall": overall
+            },
+            "feedback": feedback,
+            "phonemes_present": phonemes_present,
+            "phonemes_missing": phonemes_missing,
+            "cumulative_phoneme_difficulty": cumulative_difficulty
+        }
+
+    except Exception as e:
+        print("ASSESSMENT ERROR:", e)
+        return {
+            "session_id": None,
+            "user_id": user_id,
+            "timestamp": None,
+            "recognized_text": "",
+            "scores": {
+                "pronunciation": 0,
+                "fluency": 0,
+                "clarity": 0,
+                "overall": 0
+            },
+            "feedback": "Error analyzing speech.",
+            "phonemes_present": [],
+            "phonemes_missing": [],
+            "cumulative_phoneme_difficulty": {}
+        }
