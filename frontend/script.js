@@ -1,7 +1,7 @@
 const BACKEND_URL = "http://127.0.0.1:8000";
 
 // ===============================
-// ASSESSMENT UPLOAD (if used)
+// ASSESSMENT UPLOAD
 // ===============================
 async function uploadAssessment() {
     const userId = document.getElementById("user_id")?.value || "demo_user";
@@ -24,16 +24,27 @@ async function uploadAssessment() {
             body: formData
         });
 
+        if (!response.ok) {
+            throw new Error("Backend returned an error");
+        }
+
         const data = await response.json();
-        console.log(data);
+        console.log("Backend response:", data);
 
-        localStorage.setItem("assessment_id", data.assessment_id);
-        localStorage.setItem("score", data.score || 0);
-        localStorage.setItem("feedback", data.feedback || "No feedback yet");
+        // ---------- STORE RESULTS ----------
+        localStorage.setItem("assessment_id", data.assessment_id || "");
+        localStorage.setItem("pronunciation", data.pronunciation || 0);
+        localStorage.setItem("fluency", data.fluency || 0);
+        localStorage.setItem("clarity", data.clarity || 0);
+        localStorage.setItem("overall", data.overall || 0);
+        localStorage.setItem("feedback", data.feedback || "");
+        localStorage.setItem("spoken_text", data.spoken_text || "");
 
+        // ---------- REDIRECT ----------
         window.location.href = "results.html";
 
     } catch (err) {
-        alert("Backend not reachable.");
+        console.error("Upload error:", err);
+        alert("Backend not reachable or error occurred.");
     }
 }

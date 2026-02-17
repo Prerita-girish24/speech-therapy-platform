@@ -216,10 +216,35 @@ h1{
 </div>
 
 <script>
+<<<<<<< HEAD
 function startRec(){
   document.body.classList.add("recording");
   document.getElementById("status").innerText="Recording...";
   document.getElementById("status").style.color="#dc2626";
+=======
+let sentences = [
+  "The quick brown fox jumps over the lazy dog.",
+  "She sells seashells by the seashore.",
+  "Practice makes your speech perfect."
+];
+
+
+if (
+  localStorage.getItem("is_logged_in") !== "true" ||
+  !localStorage.getItem("user_id")
+) {
+  alert("Please login first to access Practice.");
+  window.location.href = "login.html";
+}
+
+
+
+let index = 0;
+
+function updateSentence() {
+  document.getElementById("sentence").innerText = '"' + sentences[index] + '"';
+  document.getElementById("count").innerText = `Sentence ${index+1} of ${sentences.length}`;
+>>>>>>> b74d3052cdd8862e2e0daba8766c4fa956a0ee30
 }
 
 function stopRec(){

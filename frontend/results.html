@@ -5,21 +5,56 @@
   <title>Results | VoxFlow</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="css/style.css">
+
+  <!-- ONLY phoneme styles (NO header changes) -->
+  <style>
+    .phoneme-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .phoneme-chip {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .present {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .missing {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .difficulty {
+      background: #fef3c7;
+      color: #92400e;
+    }
+  </style>
 </head>
 
 <body>
 
+<!-- NAVBAR (ORIGINAL – NOT FIXED) -->
 <nav class="navbar">
-  <div class="logo">
+  <div class="logo" onclick="goHome()" style="cursor: pointer;">
     <div class="logo-mark">
       <span class="v-letter">V</span>
       <span class="wave"></span>
     </div>
     <span class="logo-text"><strong>Vox</strong>Flow</span>
   </div>
+
   <a class="btn-dark" href="dashboard.html">Dashboard</a>
 </nav>
 
+<!-- HERO -->
 <section class="results-hero">
   <div class="results-hero-content">
     <h1>Speech Analysis Results</h1>
@@ -31,8 +66,10 @@
   </div>
 </section>
 
+<!-- MAIN CONTENT -->
 <section class="results-section">
 
+  <!-- METRICS -->
   <div class="metrics-grid">
     <div class="metric-card">
       <h4>Pronunciation</h4>
@@ -53,16 +90,33 @@
     </div>
   </div>
 
+  <!-- WORD FEEDBACK -->
   <div class="results-card">
     <h3>Word-Level Feedback</h3>
     <div class="speech-bubble" id="wordFeedback"></div>
   </div>
 
+  <!-- SYSTEM NOTICE -->
   <div class="results-card">
     <h3>What the system noticed</h3>
     <ul class="ai-insights" id="insights"></ul>
   </div>
 
+  <!-- PHONEME FEEDBACK -->
+  <div class="results-card">
+    <h3>Phoneme-Level Feedback</h3>
+
+    <h4>Phonemes Present</h4>
+    <div class="phoneme-list" id="phonemesPresent"></div>
+
+    <h4 style="margin-top:15px;">Phonemes Missing</h4>
+    <div class="phoneme-list" id="phonemesMissing"></div>
+
+    <h4 style="margin-top:15px;">Common Difficulty Phonemes</h4>
+    <div class="phoneme-list" id="phonemeDifficulty"></div>
+  </div>
+
+  <!-- ACTIONS -->
   <div class="results-actions">
     <a href="assessment.html" class="btn-cta">Try Another Sentence</a>
     <a href="practice.html" class="btn-outline">Start Practice</a>
@@ -70,42 +124,79 @@
 
 </section>
 
+<!-- SCRIPT -->
 <script>
-document.addEventListener("DOMContentLoaded", () => {
-  const score = localStorage.getItem("score") || 0;
-  const feedback = localStorage.getItem("feedback") || "No feedback available.";
+  function goHome() {
+    window.location.href = "index.html";
+  }
 
-  // Overall score
-  document.getElementById("overallScore").innerText = score + "%";
+  document.addEventListener("DOMContentLoaded", () => {
+    const pronunciation = Number(localStorage.getItem("pronunciation")) || 0;
+    const fluency = Number(localStorage.getItem("fluency")) || 0;
+    const clarity = Number(localStorage.getItem("clarity")) || 0;
+    const overall = Number(localStorage.getItem("overall")) || 0;
+    const feedback = localStorage.getItem("feedback") || "";
+    const spokenText = localStorage.getItem("spoken_text") || "";
 
-  // Split score logically (mock for demo)
-  document.getElementById("pronunciationScore").innerText = score + "%";
-  document.getElementById("fluencyScore").innerText = Math.max(score - 5, 0) + "%";
-  document.getElementById("clarityScore").innerText = Math.max(score - 10, 0) + "%";
+    const phonemesPresent = JSON.parse(localStorage.getItem("phonemes_present") || "[]");
+    const phonemesMissing = JSON.parse(localStorage.getItem("phonemes_missing") || "[]");
+    const phonemeDifficulty = JSON.parse(localStorage.getItem("cumulative_phoneme_difficulty") || "{}");
 
-  // Word feedback (simple demo)
-  const bubble = document.getElementById("wordFeedback");
-  const words = feedback.split(" ");
-  words.forEach(word => {
-    const span = document.createElement("span");
-    span.className = "ok";
-    span.innerText = word;
-    bubble.appendChild(span);
-  });
+    // Scores
+    document.getElementById("overallScore").innerText = overall + "%";
+    document.getElementById("pronunciationScore").innerText = pronunciation + "%";
+    document.getElementById("fluencyScore").innerText = fluency + "%";
+    document.getElementById("clarityScore").innerText = clarity + "%";
 
-  // Insights
-  const insights = document.getElementById("insights");
-  const tips = [
-    "Maintain a steady speaking pace",
-    "Focus on clear pronunciation",
-    "Practice consistently for improvement"
-  ];
-  tips.forEach(tip => {
+    // Feedback
+    document.getElementById("wordFeedback").innerText =
+      feedback || "No feedback available.";
+
+    // System noticed
+    const insights = document.getElementById("insights");
+    insights.innerHTML = "";
     const li = document.createElement("li");
-    li.innerText = tip;
+    li.innerText = spokenText
+      ? "System heard: " + spokenText
+      : "No speech detected clearly.";
     insights.appendChild(li);
+
+    // Phonemes present
+    const presentDiv = document.getElementById("phonemesPresent");
+    phonemesPresent.forEach(p => {
+      const chip = document.createElement("span");
+      chip.className = "phoneme-chip present";
+      chip.innerText = p;
+      presentDiv.appendChild(chip);
+    });
+
+    // Phonemes missing
+    const missingDiv = document.getElementById("phonemesMissing");
+    if (phonemesMissing.length === 0) {
+      missingDiv.innerText = "None – great job pronouncing all phonemes!";
+    } else {
+      phonemesMissing.forEach(p => {
+        const chip = document.createElement("span");
+        chip.className = "phoneme-chip missing";
+        chip.innerText = p;
+        missingDiv.appendChild(chip);
+      });
+    }
+
+    // Difficulty phonemes
+    const diffDiv = document.getElementById("phonemeDifficulty");
+    const keys = Object.keys(phonemeDifficulty);
+    if (keys.length === 0) {
+      diffDiv.innerText = "No recurring difficulties yet.";
+    } else {
+      keys.forEach(p => {
+        const chip = document.createElement("span");
+        chip.className = "phoneme-chip difficulty";
+        chip.innerText = `${p} (${phonemeDifficulty[p]})`;
+        diffDiv.appendChild(chip);
+      });
+    }
   });
-});
 </script>
 
 </body>

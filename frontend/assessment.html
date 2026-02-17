@@ -7,125 +7,20 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 
-<script>
-/* ---------- SENTENCES ---------- */
-const sentences = [
-  "The quick brown fox jumps over the lazy dog.",
-  "She sells seashells by the seashore.",
-  "Practice makes perfect in every skill.",
-  "Clear speech builds confidence.",
-  "Consistency leads to improvement."
-];
-
-let currentIndex = 0;
-let mediaRecorder;
-let audioChunks = [];
-
-function updateSentence() {
-  document.getElementById("sentenceText").innerText = sentences[currentIndex];
-  document.getElementById("sentenceCount").innerText =
-    `Sentence ${currentIndex + 1} of ${sentences.length}`;
-}
-
-function nextSentence() {
-  if (currentIndex < sentences.length - 1) {
-    currentIndex++;
-    updateSentence();
-  }
-}
-
-function prevSentence() {
-  if (currentIndex > 0) {
-    currentIndex--;
-    updateSentence();
-  }
-}
-
-/* ---------- RECORDING ---------- */
-function startRecording() {
-  navigator.mediaDevices.getUserMedia({ audio: true })
-    .then(stream => {
-      mediaRecorder = new MediaRecorder(stream);
-      audioChunks = [];
-
-      mediaRecorder.start();
-      document.getElementById("recordStatus").innerText =
-        "Recording status: Recording...";
-
-      mediaRecorder.ondataavailable = e => {
-        audioChunks.push(e.data);
-      };
-    })
-    .catch(() => alert("Microphone access denied."));
-}
-
-function stopRecording() {
-  if (mediaRecorder) {
-    mediaRecorder.stop();
-    document.getElementById("recordStatus").innerText =
-      "Recording status: Ready to submit ✓";
-  }
-}
-
-function retryRecording() {
-  audioChunks = [];
-  document.getElementById("recordStatus").innerText =
-    "Recording status: Ready to record again";
-}
-
-/* ---------- SUBMIT ---------- */
-async function submitAssessment() {
-  if (audioChunks.length === 0) {
-    alert("Please record audio first.");
-    return;
-  }
-
-  const blob = new Blob(audioChunks, { type: "audio/wav" });
-  const formData = new FormData();
-
-  formData.append("user_id", "demo_user");
-  formData.append("sentence", document.getElementById("sentenceText").innerText);
-  formData.append("audio", blob, "recording.wav");
-
-  try {
-    const res = await fetch("http://127.0.0.1:8000/assessment/upload", {
-      method: "POST",
-      body: formData
-    });
-
-    if (!res.ok) {
-      alert("Assessment failed.");
-      return;
-    }
-
-    const data = await res.json();
-
-    localStorage.setItem("assessment_id", data.assessment_id);
-    localStorage.setItem("score", data.score || 0);
-    localStorage.setItem("feedback", data.feedback || "No feedback yet");
-
-    window.location.href = "results.html";
-
-  } catch (e) {
-    alert("Backend not reachable.");
-  }
-}
-
-window.onload = updateSentence;
-</script>
-
 <body>
 
 <nav class="navbar">
-  <div class="logo">
+  <div class="logo" onclick="goHome()" style="cursor: pointer;">
     <div class="logo-mark">
       <span class="v-letter">V</span>
       <span class="wave"></span>
     </div>
     <span class="logo-text"><strong>Vox</strong>Flow</span>
   </div>
+
   <a class="btn-dark" href="dashboard.html">Dashboard</a>
 </nav>
+
 
 <section class="assessment-page">
 
@@ -157,9 +52,9 @@ window.onload = updateSentence;
 
   <div class="assessment-card record-box">
     <div class="record-actions">
-      <button class="record-btn start" onclick="startRecording()">🎙 Start</button>
-      <button class="record-btn stop" onclick="stopRecording()">⏹ Stop</button>
-      <button class="record-btn retry" onclick="retryRecording()">🔁 Retry</button>
+      <button type="button" class="record-btn start" onclick="startRecording()">🎙 Start</button>
+      <button type="button" class="record-btn stop" onclick="stopRecording()">⏹ Stop</button>
+      <button type="button" class="record-btn retry" onclick="retryRecording()">🔁 Retry</button>
     </div>
     <p class="record-status" id="recordStatus">Recording status: Not started</p>
   </div>
@@ -174,12 +69,186 @@ window.onload = updateSentence;
   </div>
 
   <div class="submit-box">
-    <button class="btn-cta" onclick="submitAssessment()">
+    <button type="button" class="btn-cta" onclick="submitAssessment()">
       Submit for Analysis
     </button>
   </div>
 
 </section>
+
+<script>
+/* ================= CONFIG ================= */
+const BACKEND_URL = "http://127.0.0.1:8000";
+
+/* ================= SENTENCES ================= */
+
+if (
+  localStorage.getItem("is_logged_in") !== "true" ||
+  !localStorage.getItem("user_id")
+) {
+  alert("Please login first to access Assessment.");
+  window.location.href = "login.html";
+}
+
+function goHome() {
+  window.location.href = "index.html";
+}
+
+
+const sentences = [
+  "The quick brown fox jumps over the lazy dog.",
+  "She sells seashells by the seashore.",
+  "Practice makes perfect in every skill.",
+  "Clear speech builds confidence.",
+  "Consistency leads to improvement."
+];
+
+let currentIndex = 0;
+
+/* ================= RECORDING STATE ================= */
+let mediaStream = null;
+let mediaRecorder = null;
+let audioChunks = [];
+
+/* ================= INIT ================= */
+window.addEventListener("DOMContentLoaded", () => {
+  updateSentence();
+  updateStatus("Recording status: Not started");
+});
+
+/* ================= UI HELPERS ================= */
+function updateSentence() {
+  document.getElementById("sentenceText").innerText = sentences[currentIndex];
+  document.getElementById("sentenceCount").innerText =
+    `Sentence ${currentIndex + 1} of ${sentences.length}`;
+}
+
+function updateStatus(text) {
+  document.getElementById("recordStatus").innerText = text;
+}
+
+/* ================= SENTENCE NAV ================= */
+function nextSentence() {
+  if (currentIndex < sentences.length - 1) {
+    currentIndex++;
+    updateSentence();
+  }
+}
+
+function prevSentence() {
+  if (currentIndex > 0) {
+    currentIndex--;
+    updateSentence();
+  }
+}
+
+
+/* ================= RECORDING ================= */
+async function startRecording() {
+  try {
+    audioChunks = [];
+
+    mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    mediaRecorder = new MediaRecorder(mediaStream);
+
+    mediaRecorder.ondataavailable = e => {
+      if (e.data.size > 0) audioChunks.push(e.data);
+    };
+
+    mediaRecorder.start();
+    updateStatus("Recording status: Recording...");
+  } catch (err) {
+    console.error(err);
+    alert("Microphone access failed.");
+  }
+}
+
+function stopRecording() {
+  if (!mediaRecorder) return;
+
+  mediaRecorder.stop();
+
+  mediaRecorder.onstop = () => {
+    mediaStream.getTracks().forEach(t => t.stop());
+    mediaStream = null;
+    updateStatus("Recording status: Ready to submit ✓");
+  };
+}
+
+function retryRecording() {
+  audioChunks = [];
+  updateStatus("Recording status: Ready to record again");
+}
+
+/* ================= SUBMIT ================= */
+async function submitAssessment() {
+  if (audioChunks.length === 0) {
+    alert("Please record audio first.");
+    return;
+  }
+
+  updateStatus("Analyzing speech... please wait");
+
+  const audioBlob = new Blob(audioChunks, { type: "audio/webm" });
+  const formData = new FormData();
+
+  formData.append(
+  "user_id",
+  localStorage.getItem("user_id")
+  );
+  formData.append("sentence", sentences[currentIndex]);
+  formData.append("audio", audioBlob, "speech.webm");
+
+  try {
+    const res = await fetch(`${BACKEND_URL}/assessment/upload`, {
+      method: "POST",
+      body: formData
+    });
+
+    if (!res.ok) throw new Error("Backend error");
+
+    const data = await res.json();
+
+    /* STORE RESULTS */
+    const scores = data.scores || {};
+    
+    localStorage.setItem("pronunciation", scores.pronunciation ?? 0);
+    localStorage.setItem("fluency", scores.fluency ?? 0);
+    localStorage.setItem("clarity", scores.clarity ?? 0);
+    localStorage.setItem("overall", scores.overall ?? 0);
+    localStorage.setItem("feedback", data.feedback ?? "");
+    localStorage.setItem("spoken_text", data.spoken_text ?? "");
+
+    // 🔥 SAVE PHONEME-LEVEL DATA
+localStorage.setItem(
+  "phonemes_present",
+  JSON.stringify(data.phonemes_present || [])
+);
+
+localStorage.setItem(
+  "phonemes_missing",
+  JSON.stringify(data.phonemes_missing || [])
+);
+
+localStorage.setItem(
+  "cumulative_phoneme_difficulty",
+  JSON.stringify(data.cumulative_phoneme_difficulty || {})
+);
+
+
+    window.location.href = "results.html";
+
+  } catch (err) {
+    console.error(err);
+    alert("Error submitting assessment. Check console.");
+    updateStatus("Recording status: Submission failed");
+  }
+}
+</script>
+
+
+
+
 
 </body>
 </html>

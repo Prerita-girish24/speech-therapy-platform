@@ -14,3 +14,14 @@ class UserLogin(BaseModel):
 class UserResponse(BaseModel):
     id: str
     email: EmailStr
+
+from pydantic import BaseModel, EmailStr
+from typing import Optional
+
+class ProfileUpdate(BaseModel):
+    full_name: Optional[str] = None
+    email: Optional[EmailStr] = None
+    dob: Optional[str] = None
+    phone: Optional[str] = None
+    level: Optional[str] = None
+
