@@ -219,6 +219,23 @@ async function submitAssessment() {
     localStorage.setItem("feedback", data.feedback ?? "");
     localStorage.setItem("spoken_text", data.spoken_text ?? "");
 
+    // 🔥 SAVE PHONEME-LEVEL DATA
+localStorage.setItem(
+  "phonemes_present",
+  JSON.stringify(data.phonemes_present || [])
+);
+
+localStorage.setItem(
+  "phonemes_missing",
+  JSON.stringify(data.phonemes_missing || [])
+);
+
+localStorage.setItem(
+  "cumulative_phoneme_difficulty",
+  JSON.stringify(data.cumulative_phoneme_difficulty || {})
+);
+
+
     window.location.href = "results.html";
 
   } catch (err) {
