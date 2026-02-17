@@ -6,172 +6,239 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: "Segoe UI", sans-serif;
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Segoe UI", sans-serif;
 }
 
-/* ================= BODY & BACKGROUND ================= */
-body {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  overflow: hidden;
-  /* Light blue gradient background */
-  background: linear-gradient(135deg, #d0e7ff, #a6d1ff, #80bfff);
+/* ===== PAGE BODY ===== */
+body{
+  min-height:100vh;
+  background: linear-gradient(135deg, #93c5fd, #c7d2fe, #e0f2fe);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:40px 0;
 }
 
-/* ================= SCATTERED DARK ICONS ================= */
-body::before {
-  content: "💬 🎙️ 🎧 📖 📝 💬 🎙️ 🎧 📖 📝 💬 🎙️ 🎧 📖 📝";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 200%;
-  height: 200%;
-  font-size: 80px;
-  color: rgba(0, 40, 80, 0.1); /* dark icons, subtle but visible */
-  white-space: pre-wrap;
-  line-height: 10rem;
-  transform: rotate(-10deg);
-  z-index: 0;
-  pointer-events: none;
-  user-select: none;
+/* ===== HEADER ===== */
+.app-header {
+  width:100%;
+  max-width:1100px;
+  margin-bottom:30px;
+  padding:16px 24px;
+  background: linear-gradient(135deg,#2563eb,#3b82f6);
+  border-radius:20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  color:white;
+  box-shadow:0 20px 40px rgba(37,99,235,0.35);
 }
 
-/* ================= MAIN CARD ================= */
-.app-wrapper {
-  position: relative;
-  z-index: 10; /* above icons */
-  width: 100%;
-  max-width: 920px;
-  background: rgba(255, 255, 255, 0.85); /* light transparent card */
-  backdrop-filter: blur(8px);
-  padding: 70px 60px;
-  border-radius: 32px;
-  box-shadow: 0 20px 60px rgba(0, 0, 80, 0.15);
-  text-align: center;
-  animation: fadeUp 0.8s ease;
+.header-left{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  cursor:pointer;
 }
 
-h1 {
-  font-size: 38px;
-  font-weight: 700;
-  background: linear-gradient(135deg, #1e40af, #2563eb); /* blue gradient heading */
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
+.logo{
+  width:38px;
+  height:38px;
+  border-radius:12px;
+  background:rgba(255,255,255,0.2);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:800;
 }
 
-.subtitle {
-  margin-top: 8px;
-  color: #1e3a8a; /* darker blue for subtitle text */
-  font-size: 15px;
+.brand{
+  font-size:20px;
+  font-weight:700;
 }
 
-/* ================= RECOMMENDATIONS ================= */
-.reco-list {
-  list-style: none;
-  margin-top: 40px;
+.dashboard-btn{
+  background:#020617;
+  color:white;
+  padding:10px 22px;
+  border-radius:999px;
+  border:none;
+  cursor:pointer;
+  font-weight:600;
 }
 
-.reco-list li {
-  background: rgba(0, 40, 80, 0.05); /* very light dark-blue for items */
-  color: #0f172a; /* dark text for readability */
-  padding: 18px 22px;
-  border-radius: 16px;
-  margin-bottom: 18px;
-  box-shadow: 0 8px 25px rgba(0, 0, 80, 0.1);
-  transition: 0.3s;
-  font-weight: 500;
+/* ===== MAIN CARD ===== */
+.app-wrapper{
+  width:100%;
+  max-width:920px;
+  background:white;
+  padding:70px 60px;
+  border-radius:32px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.15);
+  text-align:center;
 }
 
-.reco-list li:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 15px 40px rgba(0, 0, 80, 0.2);
+h1{
+  font-size:38px;
+  font-weight:700;
+  background: linear-gradient(135deg,#1e40af,#2563eb);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
 }
 
-/* ================= BUTTONS ================= */
-.btn-row {
-  margin-top: 40px;
-  display: flex;
-  justify-content: center;
-  gap: 20px;
-  flex-wrap: wrap;
+.subtitle{
+  margin-top:8px;
+  color:#1e3a8a;
+  font-size:15px;
 }
 
-.btn {
-  padding: 16px 36px;
-  border: none;
-  border-radius: 999px;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 15px;
-  transition: 0.3s;
+/* ===== RECOMMENDATIONS ===== */
+.reco-list{
+  list-style:none;
+  margin-top:40px;
 }
 
-.primary {
-  background: linear-gradient(135deg, #1e40af, #2563eb);
-  color: white;
+.reco-list li{
+  background:#f8fafc;
+  padding:18px 22px;
+  border-radius:16px;
+  margin-bottom:16px;
+  box-shadow:0 8px 25px rgba(0,0,0,0.1);
+  transition:.3s;
+  font-weight:500;
 }
 
-.secondary {
-  background: #a6d1ff;
-  color: #1e40af;
+.reco-list li:hover{
+  transform:translateY(-5px);
+  box-shadow:0 15px 40px rgba(0,0,0,0.18);
 }
 
-.btn:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 30px rgba(0, 40, 80, 0.25);
+/* ===== BUTTONS ===== */
+.btn-row{
+  margin-top:40px;
+  display:flex;
+  justify-content:center;
+  gap:20px;
+  flex-wrap:wrap;
 }
 
-/* ================= ANIMATIONS ================= */
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(30px); }
-  to { opacity: 1; transform: translateY(0); }
+.btn{
+  padding:16px 36px;
+  border:none;
+  border-radius:999px;
+  cursor:pointer;
+  font-weight:600;
+  font-size:15px;
+  transition:.3s;
+}
+
+.primary{
+  background: linear-gradient(135deg,#1e40af,#2563eb);
+  color:white;
+}
+
+.secondary{
+  background:#dbeafe;
+  color:#1e40af;
+}
+
+.btn:hover{
+  transform:translateY(-4px);
+  box-shadow:0 12px 30px rgba(0,0,0,0.25);
 }
 </style>
 </head>
 
 <body>
 
+<!-- HEADER -->
+<div class="app-header">
+  <div class="header-left" onclick="goHome()">
+    <div class="logo">V</div>
+    <span class="brand">VoxFlow</span>
+  </div>
+  <button class="dashboard-btn" onclick="goDashboard()">Dashboard</button>
+</div>
+
+<!-- MAIN -->
 <div class="app-wrapper">
 
   <h1>Speech Analysis Results</h1>
   <p class="subtitle">AI-powered feedback based on your recent session</p>
 
-  <ul class="reco-list">
-    <li>✔ Improve vowel pronunciation clarity</li>
-    <li>✔ Maintain a steady speaking pace</li>
-    <li>✔ Repeat difficult consonant sounds</li>
-    <li>✔ Practice breathing before sentences</li>
-    <li>✔ Train daily for better fluency</li>
+  <ul class="reco-list" id="recoList">
+    <!-- Filled dynamically -->
   </ul>
 
   <div class="btn-row">
-    <button class="btn secondary" onclick="goBack()">
-      Back to Practice
-    </button>
-
-    <button class="btn primary" onclick="goResults()">
-      View Detailed Results
-    </button>
+    <button class="btn secondary" onclick="goBack()">Back to Practice</button>
+    <button class="btn primary" onclick="goResults()">View Detailed Results</button>
   </div>
 
 </div>
 
 <script>
-function goBack(){
-  window.location.href = "practice.html";
-}
+window.onload = function(){
+  const list = document.getElementById("recoList");
+  list.innerHTML = "";
 
+  const raw = localStorage.getItem("latest_practice_result");
+
+  if(!raw){
+    list.innerHTML = "<li>No practice data found.</li>";
+    return;
+  }
+
+  const data = JSON.parse(raw);
+  const missing = data.phonemes_missing || [];
+  const scores = data.scores || {};
+
+  /* OVERALL FEEDBACK */
+  if(missing.length > 0){
+    list.innerHTML += `<li>⚠️ Pronunciation needs improvement.</li>`;
+  }else if(scores.overall < 80){
+    list.innerHTML += `<li>🟡 Fair attempt. Improve clarity.</li>`;
+  }else{
+    list.innerHTML += `<li>✅ Good clarity and pronunciation.</li>`;
+  }
+
+  /* MISSING PHONEMES */
+  if(missing.length > 0){
+    list.innerHTML += `<li><b>❌ Missing phonemes:</b> ${missing.join(", ")}</li>`;
+    missing.forEach(p=>{
+      list.innerHTML += `<li>🔁 Practice sound <b>${p}</b> slowly</li>`;
+    });
+  }else{
+    list.innerHTML += `<li>🎉 No missing phonemes detected</li>`;
+  }
+
+  /* SCORE-BASED TIPS */
+  if(scores.overall < 50){
+    list.innerHTML += `<li>⏱ Speak slowly and articulate clearly</li>`;
+  }else if(scores.overall < 80){
+    list.innerHTML += `<li>🎯 Improve consistency and pacing</li>`;
+  }else{
+    list.innerHTML += `<li>🌟 Strong fluency — keep practicing</li>`;
+  }
+};
+
+function goBack(){
+  window.location.href="practice.html";
+}
 function goResults(){
-  window.location.href = "results.html";
+  window.location.href="results.html";
+}
+function goDashboard(){
+  window.location.href="dashboard.html";
+}
+function goHome(){
+  window.location.href="index.html";
 }
 </script>
 

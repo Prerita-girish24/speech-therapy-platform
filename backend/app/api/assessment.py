@@ -82,7 +82,7 @@ async def upload_assessment(
         # ===============================
         for p in phonemes_missing:
             await db.users.update_one(
-                {"_id": user_id},
+                {"user_id": user_id},
                 {"$inc": {f"phoneme_difficulty.{p}": 1}},
                 upsert=True
             )
@@ -117,7 +117,7 @@ async def upload_assessment(
         # ===============================
         # 9️⃣ FETCH CUMULATIVE DIFFICULTY
         # ===============================
-        user = await db.users.find_one({"_id": user_id})
+        user = await db.users.find_one({"user_id": user_id})
         cumulative_difficulty = (
             user.get("phoneme_difficulty", {}) if user else {}
         )
