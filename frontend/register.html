@@ -1,97 +1,135 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Register | VoxFlow</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="css/auth.css">
+<meta charset="UTF-8">
+<title>Register | VoxFlow</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/auth.css">
 </head>
 
 <body class="auth-body">
 
 <div class="auth-wrapper">
 
-  <div class="auth-brand" onclick="goHome()" style="cursor:pointer;">
-    <h1>VoxFlow</h1>
-    <p>Start your personalized speech therapy journey.</p>
-  </div>
+<div class="intro-panel">
 
-  <div class="auth-form">
-    <h2>Create Account</h2>
 
-    <form id="registerForm">
-      <input id="full_name" type="text" placeholder="Full name" required />
-      <input id="email" type="email" placeholder="Email address" required />
-      <input id="password" type="password" placeholder="Password" required />
-      <input id="confirm_password" type="password" placeholder="Confirm password" required />
+<div class="voice-core">
+    <div class="core"></div>
 
-      <button type="submit" class="btn-primary">Create Account</button>
-    </form>
+    <div class="voice-ripples">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+</div>
 
-    <p class="footer-text">
-      Already have an account?
-      <a href="login.html">Login</a>
-    </p>
-  </div>
+<h2>Start Improving Your Speech</h2>
+<p class="intro-sub">Create your AI training profile</p>
+
 
 </div>
 
+
+<div class="right-auth">
+
+<div class="auth-brand">
+    <div class="voice-visualizer">
+        <div class="wave">
+            <span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+        </div>
+    </div>
+
+
+<div class="brand-text">
+    <h1>VoxFlow</h1>
+    <p id="aiStatus" class="setup-status">Preparing your training profile</p>
+<div class="setup-progress"></div>
+
+</div>
+
+
+</div>
+
+<div class="auth-form">
+<h2>Create Account</h2>
+
+<form id="registerForm">
+<input id="full_name" type="text" placeholder="Full name" required />
+<input id="email" type="email" placeholder="Email address" required />
+<input id="password" type="password" placeholder="Password" required />
+<input id="confirm_password" type="password" placeholder="Confirm password" required />
+<button type="submit" class="btn-primary">Create Account</button>
+</form>
+
+<p class="footer-text">
+Already have an account?
+<a href="login.html">Login</a>
+</p>
+</div>
+
+</div>
+</div>
+
 <script>
-const API = "http://127.0.0.1:8000";
+const API="http://127.0.0.1:8000";
 
-function goHome() {
-  window.location.href = "index.html";
-}
+document.getElementById("registerForm").addEventListener("submit",async e=>{
+e.preventDefault();
 
-document.getElementById("registerForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
+const full_name=document.getElementById("full_name").value.trim();
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+const confirm_password=document.getElementById("confirm_password").value;
 
-  const fullName = document.getElementById("full_name").value.trim();
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const confirmPassword = document.getElementById("confirm_password").value;
+if(password!==confirm_password){alert("Passwords do not match");return;}
 
-  if (!fullName || !email || !password || !confirmPassword) {
-    alert("All fields are required");
-    return;
-  }
-
-  if (password !== confirmPassword) {
-    alert("Passwords do not match");
-    return;
-  }
-
-  try {
-    const res = await fetch(`${API}/auth/register`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        full_name: fullName,
-        email: email,
-        password: password,
-        confirm_password: confirmPassword   // ✅ THIS IS THE KEY
-      })
-    });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      console.error("Register error:", data);
-      alert(data.detail || "Registration failed");
-      return;
-    }
-
-    alert("Registration successful. Please login.");
-    window.location.href = "login.html";
-
-  } catch (err) {
-    console.error("Network error:", err);
-    alert("Backend not reachable");
-  }
+try{
+const res=await fetch(`${API}/auth/register`,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({full_name,email,password,confirm_password})
 });
+const data=await res.json();
+if(!res.ok){alert(data.detail||"Registration failed");return;}
+alert("Registration successful");
+window.location.href="login.html";
+}catch{alert("Backend not reachable");}
+});
+
+/* ===== VOICE CALIBRATION REACTION ===== */
+
+const registerInputs = document.querySelectorAll("#registerForm input");
+const introPanel = document.querySelector(".intro-panel");
+const statusText = document.getElementById("aiStatus");
+
+let typingTimer;
+
+registerInputs.forEach(input=>{
+input.addEventListener("input",()=>{
+
+```
+/* activate listening mode */
+introPanel.classList.add("listening");
+if(statusText) statusText.textContent="Calibrating voice profile...";
+
+clearTimeout(typingTimer);
+typingTimer=setTimeout(()=>{
+  introPanel.classList.remove("listening");
+  if(statusText) statusText.textContent="Preparing your training profile...";
+},1200);
+```
+
+});
+});
+
 </script>
-
-
 
 </body>
 </html>
