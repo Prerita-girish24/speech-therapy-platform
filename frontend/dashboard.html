@@ -239,61 +239,31 @@
 </section>
 
 <script>
-/* ================= CONFIG ================= */
-const BACKEND_URL = "http://127.0.0.1:8000";
-
-/* ================= AUTH GUARD ================= */
+/* ================= INIT ================= */
 document.addEventListener("DOMContentLoaded", () => {
-  const userId = localStorage.getItem("user_id");
   const isLoggedIn = localStorage.getItem("is_logged_in");
-
-  if (!userId || isLoggedIn !== "true") {
+  if (isLoggedIn !== "true") {
     window.location.href = "login.html";
     return;
   }
 
-  loadDashboard(userId);
+  // 🔥 FIRST: try live session data
+  const raw = localStorage.getItem("latest_practice_result");
+  if (raw) {
+    const data = JSON.parse(raw);
+    renderFromLocal(data);
+  } else {
+    // optional fallback later
+    console.warn("No live session data found");
+  }
 });
 
-/* ================= LOGOUT ================= */
-function logout() {
-  localStorage.clear();
-  window.location.href = "index.html";
-}
+/* ================= LIVE SESSION RENDER ================= */
+function renderFromLocal(data) {
+  const scores = data.scores || {};
 
-/* ================= NAV ================= */
-function goProfile() {
-  window.location.href = "profile.html";
-}
-
-/* ================= LOAD DASHBOARD ================= */
-function loadDashboard(userId) {
-  fetch(`${BACKEND_URL}/dashboard/${userId}`)
-    .then(res => {
-      if (!res.ok) throw new Error("Dashboard API failed");
-      return res.json();
-    })
-    .then(data => {
-      updateProfile(data);
-      updateTopStats(data);
-
-      if (data.skills) {
-        updateSkillBars(data.skills);
-        renderSkillCharts(data.skills);
-      }
-
-      if (Array.isArray(data.progress)) {
-        renderProgressChart(data.progress);
-      }
-    })
-    .catch(err => {
-      console.error("Dashboard Error:", err);
-    });
-}
-
-/* ================= PROFILE ================= */
-function updateProfile(data) {
-  const overall = data.current_overall ?? 0;
+  /* PROFILE */
+  const overall = scores.overall ?? 0;
 
   let level = "Beginner";
   if (overall >= 80) level = "Advanced";
@@ -302,59 +272,35 @@ function updateProfile(data) {
   document.getElementById("userLevel").innerText = level;
   document.getElementById("profileCompletion").innerText = overall + "%";
   document.getElementById("profileProgressBar").style.width = overall + "%";
-}
 
-/* ================= TOP STATS ================= */
-function updateTopStats(data) {
-  document.getElementById("overallScore").innerText =
-    (data.current_overall ?? 0) + "%";
+  /* TOP STATS */
+  document.getElementById("overallScore").innerText = overall + "%";
+
+  let sessions = Number(localStorage.getItem("session_count") || 0) + 1;
+  localStorage.setItem("session_count", sessions);
+  document.getElementById("totalSessions").innerText = sessions;
 
   document.getElementById("practiceStreak").innerText =
-    (data.practice_days ?? 0) + " Days";
+    Math.min(sessions, 7) + " Days";
 
-  document.getElementById("totalSessions").innerText =
-    data.total_sessions ?? 0;
-}
-
-/* ================= SKILL BARS ================= */
-function updateSkillBars(skills) {
+  /* SKILL BARS */
   document.getElementById("pronunciationBar").style.width =
-    (skills.pronunciation ?? 0) + "%";
-
+    (scores.pronunciation ?? 0) + "%";
   document.getElementById("fluencyBar").style.width =
-    (skills.fluency ?? 0) + "%";
-
+    (scores.fluency ?? 0) + "%";
   document.getElementById("clarityBar").style.width =
-    (skills.clarity ?? 0) + "%";
+    (scores.clarity ?? 0) + "%";
+
+  /* CHARTS */
+  renderCharts(scores);
 }
 
 /* ================= CHARTS ================= */
-let progressChart, barChart, pieChart;
+let barChart, pieChart;
 
-function renderProgressChart(progress) {
-  const ctx = document.getElementById("progressChart");
-  if (progressChart) progressChart.destroy();
-
-  progressChart = new Chart(ctx, {
-    type: "line",
-    data: {
-      labels: progress.map((_, i) => i + 1),
-      datasets: [{
-        label: "Overall Score",
-        data: progress.map(p => p.overall ?? 0),
-        fill: true,
-        tension: 0.4
-      }]
-    },
-    options: {
-      scales: { y: { min: 0, max: 100 } }
-    }
-  });
-}
-
-function renderSkillCharts(skills) {
+function renderCharts(scores) {
   if (barChart) barChart.destroy();
-  if (pieChart) barChart.destroy();
+  if (pieChart) pieChart.destroy();
 
   barChart = new Chart(document.getElementById("skillChart"), {
     type: "bar",
@@ -362,10 +308,11 @@ function renderSkillCharts(skills) {
       labels: ["Pronunciation", "Fluency", "Clarity"],
       datasets: [{
         data: [
-          skills.pronunciation ?? 0,
-          skills.fluency ?? 0,
-          skills.clarity ?? 0
-        ]
+          scores.pronunciation ?? 0,
+          scores.fluency ?? 0,
+          scores.clarity ?? 0
+        ],
+        backgroundColor: ["#2563eb", "#3b82f6", "#6366f1"]
       }]
     },
     options: {
@@ -379,15 +326,17 @@ function renderSkillCharts(skills) {
       labels: ["Pronunciation", "Fluency", "Clarity"],
       datasets: [{
         data: [
-          skills.pronunciation ?? 0,
-          skills.fluency ?? 0,
-          skills.clarity ?? 0
-        ]
+          scores.pronunciation ?? 0,
+          scores.fluency ?? 0,
+          scores.clarity ?? 0
+        ],
+        backgroundColor: ["#2563eb", "#3b82f6", "#6366f1"]
       }]
     }
   });
 }
 </script>
+
 
 
 

@@ -235,6 +235,9 @@ h1{
 </div>
 
 <script>
+/* =======================
+   GLOBAL STATE
+======================= */
 let sentences = [
   "Practice speaking clearly.",
   "Speak slowly and articulate each word.",
@@ -247,82 +250,120 @@ let index = 0;
 let mediaRecorder = null;
 let audioChunks = [];
 
-/* INIT */
+/* =======================
+   INIT
+======================= */
 document.addEventListener("DOMContentLoaded", () => {
   updateSentence();
 });
 
-/* UI */
-function updateSentence(){
+/* =======================
+   UI HELPERS
+======================= */
+function updateSentence() {
   document.getElementById("sentence").innerText = `"${sentences[index]}"`;
   document.getElementById("count").innerText =
     `Sentence ${index + 1} of ${sentences.length}`;
 }
 
-function nextSentence(){
-  if(index < sentences.length - 1) index++;
+function nextSentence() {
+  if (index < sentences.length - 1) index++;
   updateSentence();
 }
 
-function prevSentence(){
-  if(index > 0) index--;
+function prevSentence() {
+  if (index > 0) index--;
   updateSentence();
 }
 
-/* RECORDING */
-async function startRec(){
-  audioChunks = [];
-  const stream = await navigator.mediaDevices.getUserMedia({ audio:true });
-  mediaRecorder = new MediaRecorder(stream);
+/* =======================
+   RECORDING
+======================= */
+async function startRec() {
+  try {
+    audioChunks = [];
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    mediaRecorder = new MediaRecorder(stream);
 
-  mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
-  mediaRecorder.start();
+    mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+    mediaRecorder.start();
 
-  document.getElementById("status").innerText = "Recording...";
+    document.getElementById("status").innerText = "Recording...";
+  } catch (err) {
+    document.getElementById("status").innerText =
+      "Microphone permission denied.";
+  }
 }
 
-function stopRec(){
-  if(!mediaRecorder) return;
+function stopRec() {
+  if (!mediaRecorder || mediaRecorder.state !== "recording") return;
 
   mediaRecorder.stop();
 
   mediaRecorder.onstop = async () => {
     document.getElementById("status").innerText = "Analyzing...";
 
-    const audioBlob = new Blob(audioChunks, { type:"audio/webm" });
+    const audioBlob = new Blob(audioChunks, { type: "audio/webm" });
     const formData = new FormData();
-    formData.append("audio", audioBlob);
-    formData.append("sentence", sentences[index]);
 
-    try{
-      const res = await fetch("http://127.0.0.1:8000/assessment/upload", {
-        method:"POST",
-        body:formData
-      });
+    // 🔴 REQUIRED BY BACKEND
+    formData.append(
+      "user_id",
+      localStorage.getItem("user_id") || "demo_user"
+    );
+    formData.append("sentence", sentences[index]);
+    formData.append("audio", audioBlob);
+
+    try {
+      const res = await fetch(
+        "http://127.0.0.1:8000/assessment/upload",
+        {
+          method: "POST",
+          body: formData
+        }
+      );
+
       const data = await res.json();
-      document.getElementById("status").innerText = data.feedback;
-      localStorage.setItem("latest_practice_result", JSON.stringify(data));
-    }catch{
-      document.getElementById("status").innerText = "Error analyzing speech";
+
+      // Micro feedback
+      document.getElementById("status").innerText =
+        data.feedback || "Analysis complete.";
+
+      // Save for recommendations & dashboard
+      localStorage.setItem(
+        "latest_practice_result",
+        JSON.stringify(data)
+      );
+
+    } catch (err) {
+      console.error(err);
+      document.getElementById("status").innerText =
+        "Error analyzing speech.";
     }
   };
 }
 
-function retryRec(){
-  document.getElementById("status").innerText = "Retry recording...";
+function retryRec() {
+  document.getElementById("status").innerText =
+    "Retry recording...";
 }
 
-/* NAV */
-function goToRecommendations(){
-  window.location.href="recommendations.html";
+/* =======================
+   NAVIGATION
+======================= */
+function goToRecommendations() {
+  window.location.href = "recommendations.html";
 }
-function goDashboard(){
-  window.location.href="dashboard.html";
+
+function goDashboard() {
+  window.location.href = "dashboard.html";
 }
-function goHome(){
-  window.location.href="index.html";
+
+function goHome() {
+  window.location.href = "index.html";
 }
 </script>
+
 
 </body>
 </html>

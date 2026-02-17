@@ -184,63 +184,101 @@ h1{
 </div>
 
 <script>
-window.onload = function(){
+window.onload = function () {
   const list = document.getElementById("recoList");
+  if (!list) return;
+
   list.innerHTML = "";
 
   const raw = localStorage.getItem("latest_practice_result");
-
-  if(!raw){
+  if (!raw) {
     list.innerHTML = "<li>No practice data found.</li>";
     return;
   }
 
   const data = JSON.parse(raw);
+
   const missing = data.phonemes_missing || [];
+  const present = data.phonemes_present || [];
   const scores = data.scores || {};
 
-  /* OVERALL FEEDBACK */
-  if(missing.length > 0){
-    list.innerHTML += `<li>⚠️ Pronunciation needs improvement.</li>`;
-  }else if(scores.overall < 80){
-    list.innerHTML += `<li>🟡 Fair attempt. Improve clarity.</li>`;
-  }else{
-    list.innerHTML += `<li>✅ Good clarity and pronunciation.</li>`;
+  /* =========================
+     1️⃣ HONEST OVERALL FEEDBACK
+  ========================= */
+  if (missing.length > 0) {
+    list.innerHTML += `
+      <li>⚠️ Pronunciation needs improvement. Focus on the sounds below.</li>
+    `;
+  } else if (scores.overall < 80) {
+    list.innerHTML += `
+      <li>🟡 Fair attempt. Improve clarity and consistency.</li>
+    `;
+  } else {
+    list.innerHTML += `
+      <li>✅ Good clarity and pronunciation.</li>
+    `;
   }
 
-  /* MISSING PHONEMES */
-  if(missing.length > 0){
-    list.innerHTML += `<li><b>❌ Missing phonemes:</b> ${missing.join(", ")}</li>`;
-    missing.forEach(p=>{
-      list.innerHTML += `<li>🔁 Practice sound <b>${p}</b> slowly</li>`;
+  /* =========================
+     2️⃣ MISSING PHONEMES
+  ========================= */
+  if (missing.length > 0) {
+    list.innerHTML += `
+      <li><b>❌ Missing / weak phonemes:</b> ${missing.join(", ")}</li>
+    `;
+
+    missing.forEach(p => {
+      list.innerHTML += `
+        <li>🔁 Practice sound <b>${p}</b> slowly with repetition</li>
+      `;
     });
-  }else{
-    list.innerHTML += `<li>🎉 No missing phonemes detected</li>`;
+  } else {
+    list.innerHTML += `
+      <li>🎉 No missing phonemes detected</li>
+    `;
   }
 
-  /* SCORE-BASED TIPS */
-  if(scores.overall < 50){
-    list.innerHTML += `<li>⏱ Speak slowly and articulate clearly</li>`;
-  }else if(scores.overall < 80){
-    list.innerHTML += `<li>🎯 Improve consistency and pacing</li>`;
-  }else{
-    list.innerHTML += `<li>🌟 Strong fluency — keep practicing</li>`;
+  /* =========================
+     3️⃣ PRESENT PHONEMES
+  ========================= */
+  if (present.length > 0) {
+    list.innerHTML += `
+      <li><b>✔️ Correctly pronounced phonemes:</b> ${present.join(", ")}</li>
+    `;
+  }
+
+  /* =========================
+     4️⃣ SCORE-BASED GUIDANCE
+  ========================= */
+  if (scores.overall < 50) {
+    list.innerHTML += `
+      <li>⏱ Speak slowly and articulate each sound clearly</li>
+    `;
+  } else if (scores.overall < 80) {
+    list.innerHTML += `
+      <li>🎯 Focus on smoother pacing and consistency</li>
+    `;
+  } else if (missing.length === 0) {
+    list.innerHTML += `
+      <li>🌟 Strong fluency — keep practicing regularly</li>
+    `;
   }
 };
 
-function goBack(){
-  window.location.href="practice.html";
+/* NAVIGATION */
+function goBack() {
+  window.location.href = "practice.html";
 }
-function goResults(){
-  window.location.href="results.html";
+
+function goDashboard() {
+  window.location.href = "dashboard.html";
 }
-function goDashboard(){
-  window.location.href="dashboard.html";
-}
-function goHome(){
-  window.location.href="index.html";
+
+function goHome() {
+  window.location.href = "index.html";
 }
 </script>
+
 
 </body>
 </html>
