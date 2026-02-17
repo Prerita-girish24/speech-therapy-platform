@@ -14,17 +14,19 @@
     .record-icon { font-size:34px; color:#94a3b8; }
     .success-icon { font-size:36px; color:#22c55e; }
     .tip-box { background:#ecfeff; border-radius:14px; padding:18px; }
+    .soft-card { background:#fff; border-radius:14px; padding:20px; box-shadow:0 2px 6px rgba(0,0,0,0.08); }
+    .progress-bar { transition:width 0.4s ease; }
   </style>
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg fixed-top">
+<nav class="navbar navbar-expand-lg fixed-top bg-light shadow-sm">
   <div class="container">
     <a class="navbar-brand fw-bold" href="index.html">SpeakRight</a>
   </div>
 </nav>
 
-<section class="section">
+<section class="section mt-5 pt-4">
   <div class="container">
 
     <h2 class="fw-bold text-center mb-1">Pronunciation Assessment</h2>
@@ -52,10 +54,10 @@
       <p class="fs-4 fw-semibold mt-3" id="sentenceText"></p>
 
       <div class="d-flex justify-content-between mt-4">
-        <button class="btn btn-outline-secondary" onclick="prevSentence()">
+        <button id="prevBtn" class="btn btn-outline-secondary">
           <i class="fa-solid fa-chevron-left"></i>
         </button>
-        <button class="btn btn-outline-secondary" onclick="nextSentence()">
+        <button id="nextBtn" class="btn btn-outline-secondary">
           <i class="fa-solid fa-chevron-right"></i>
         </button>
       </div>
@@ -67,7 +69,7 @@
       <div id="stateReady">
         <i class="fa-solid fa-microphone record-icon mb-2"></i>
         <p class="fw-semibold text-muted mb-3">Click "Start Recording" to begin</p>
-        <button class="btn btn-primary" onclick="startRecording()">
+        <button class="btn btn-primary" id="startBtn">
           <i class="fa-solid fa-circle me-1"></i> Start Recording
         </button>
       </div>
@@ -75,7 +77,7 @@
       <div id="stateRecording" class="d-none">
         <i class="fa-solid fa-microphone-lines record-icon mb-2"></i>
         <p class="fw-semibold text-muted mb-3">Recording in progress…</p>
-        <button class="btn btn-outline-primary" onclick="stopRecording()">
+        <button class="btn btn-outline-primary" id="stopBtn">
           <i class="fa-solid fa-stop me-1"></i> Stop Recording
         </button>
       </div>
@@ -83,13 +85,13 @@
       <div id="stateComplete" class="d-none">
         <i class="fa-solid fa-circle-check success-icon mb-2"></i>
         <p class="fw-semibold mb-1">Recording Complete</p>
-        <p class="text-muted mb-4">Duration: 0:04</p>
+        <p class="text-muted mb-4" id="durationText">Duration: 0:00</p>
 
         <div class="d-flex justify-content-center gap-3">
-          <button class="btn btn-outline-secondary" onclick="retryRecording()">
+          <button class="btn btn-outline-secondary" id="retryBtn">
             <i class="fa-solid fa-rotate-left me-1"></i> Retry
           </button>
-          <button class="btn btn-primary" onclick="submitAnalysis()">
+          <button class="btn btn-primary" id="submitBtn">
             <i class="fa-solid fa-upload me-1"></i> Submit for Analysis
           </button>
         </div>
@@ -125,41 +127,63 @@
   ];
 
   let currentIndex = 0;
+  let mediaRecorder, audioChunks = [], timerInterval, seconds = 0;
+
+  // Cache DOM references
+  const sentenceText = document.getElementById("sentenceText");
+  const sentenceCount = document.getElementById("sentenceCount");
+  const progressPercent = document.getElementById("progressPercent");
+  const progressBar = document.getElementById("progressBar");
+  const stateReady = document.getElementById("stateReady");
+  const stateRecording = document.getElementById("stateRecording");
+  const stateComplete = document.getElementById("stateComplete");
+  const durationText = document.getElementById("durationText");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const startBtn = document.getElementById("startBtn");
+  const stopBtn = document.getElementById("stopBtn");
+  const retryBtn = document.getElementById("retryBtn");
+  const submitBtn = document.getElementById("submitBtn");
 
   function updateUI() {
-    document.getElementById("sentenceText").innerText = `"${sentences[currentIndex]}"`;
-    document.getElementById("sentenceCount").innerText =
-      `Sentence ${currentIndex + 1} of ${sentences.length}`;
-
+    sentenceText.innerText = `"${sentences[currentIndex]}"`;
+    sentenceCount.innerText = `Sentence ${currentIndex + 1} of ${sentences.length}`;
     const percent = Math.round(((currentIndex + 1) / sentences.length) * 100);
-    document.getElementById("progressPercent").innerText = `${percent}% complete`;
-    document.getElementById("progressBar").style.width = `${percent}%`;
+    progressPercent.innerText = `${percent}% complete`;
+    progressBar.style.width = `${percent}%`;
+
+    prevBtn.disabled = currentIndex === 0;
+    nextBtn.disabled = currentIndex === sentences.length - 1;
   }
 
-  function nextSentence() {
-    if (currentIndex < sentences.length - 1) {
-      currentIndex++;
-      resetRecording();
-      updateUI();
+  async function startRecording() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder = new MediaRecorder(stream);
+      audioChunks = [];
+
+      mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+      mediaRecorder.onstop = () => {
+        const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+        const audioUrl = URL.createObjectURL(audioBlob);
+        console.log("Recorded audio URL:", audioUrl); // ready for backend
+      };
+
+      mediaRecorder.start();
+      showState("recording");
+      startTimer();
+    } catch (err) {
+      alert("Microphone access denied or unavailable.");
     }
-  }
-
-  function prevSentence() {
-    if (currentIndex > 0) {
-      currentIndex--;
-      resetRecording();
-      updateUI();
-    }
-  }
-
-  function startRecording() {
-    stateReady.classList.add("d-none");
-    stateRecording.classList.remove("d-none");
   }
 
   function stopRecording() {
-    stateRecording.classList.add("d-none");
-    stateComplete.classList.remove("d-none");
+    if (mediaRecorder && mediaRecorder.state !== "inactive") {
+      mediaRecorder.stop();
+    }
+    stopTimer();
+    durationText.innerText = `Duration: 0:${seconds.toString().padStart(2, '0')}`;
+    showState("complete");
   }
 
   function retryRecording() {
@@ -167,18 +191,52 @@
   }
 
   function resetRecording() {
-    stateRecording.classList.add("d-none");
-    stateComplete.classList.add("d-none");
-    stateReady.classList.remove("d-none");
+    stopTimer();
+    seconds = 0;
+    durationText.innerText = "Duration: 0:00";
+    showState("ready");
   }
 
   function submitAnalysis() {
+    // TODO: send audioBlob to backend for pronunciation analysis
     window.location.href = "results.html";
   }
 
-  // init
-  updateUI();
-</script>
-
-</body>
-</html>
+    function showState(state) {
+      stateReady.classList.add("d-none");
+      stateRecording.classList.add("d-none");
+      stateComplete.classList.add("d-none");
+  
+      if (state === "ready") stateReady.classList.remove("d-none");
+      else if (state === "recording") stateRecording.classList.remove("d-none");
+      else if (state === "complete") stateComplete.classList.remove("d-none");
+    }
+  
+    function startTimer() {
+      timerInterval = setInterval(() => { seconds++; }, 1000);
+    }
+  
+    function stopTimer() {
+      clearInterval(timerInterval);
+    }
+  
+    // Event Listeners
+    prevBtn.addEventListener("click", () => {
+      if (currentIndex > 0) { currentIndex--; updateUI(); }
+    });
+  
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < sentences.length - 1) { currentIndex++; updateUI(); }
+    });
+  
+    startBtn.addEventListener("click", startRecording);
+    stopBtn.addEventListener("click", stopRecording);
+    retryBtn.addEventListener("click", retryRecording);
+    submitBtn.addEventListener("click", submitAnalysis);
+  
+    // Initialize
+    updateUI();
+  </script>
+  
+  </body>
+  </html>
