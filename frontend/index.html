@@ -24,12 +24,17 @@
 
     <div class="nav-links">
       <a href="index.html">Home</a>
-      <a href="assessment.html">Assessment</a>
-      <a href="practice.html">Practice</a>
-      <a href="dashboard.html">Dashboard</a>
+      <a href="assessment.html" onclick="forceLogin(event)">Assessment</a>
+      <a href="practice.html" onclick="forceLogin(event)">Practice</a>
+      <a href="dashboard.html" onclick="forceLogin(event)">Dashboard</a>
+
     </div>
 
-    <a class="btn-dark" href="register.html">Sign up ↗</a>
+    <a class="btn-dark" href="register.html" id="signupBtn">Sign up ↗</a>
+    <a class="btn-dark" href="profile.html" id="profileBtn" style="display:none;">
+  Profile
+</a>
+
   </nav>
 
   <!-- HERO -->
@@ -230,11 +235,30 @@
     </div>
 
   <!-- SCRIPT -->
-  <script>
-    function goToLogin() {
-      window.location.href = "login.html";
+ <script>
+  function goToLogin() {
+    window.location.href = "login.html";
+  }
+
+  // 🔐 Navbar toggle after login
+  document.addEventListener("DOMContentLoaded", () => {
+    const isLoggedIn = localStorage.getItem("is_logged_in") === "true";
+    const userId = localStorage.getItem("user_id");
+
+    const signupBtn = document.getElementById("signupBtn");
+    const profileBtn = document.getElementById("profileBtn");
+
+    if (isLoggedIn && userId) {
+      if (signupBtn) signupBtn.style.display = "none";
+      if (profileBtn) profileBtn.style.display = "inline-block";
+    } else {
+      if (signupBtn) signupBtn.style.display = "inline-block";
+      if (profileBtn) profileBtn.style.display = "none";
     }
-  </script>
+  });
+</script>
+
+
 
 </body>
 </html>
